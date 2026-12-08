@@ -31,6 +31,75 @@ service cloud.firestore {
         && request.auth.token.theaterId == theaterId;
     }
 
+    function isActiveMovixUser() {
+      return profileIsActive()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'user'
+        && (!('movixRole' in request.auth.token)
+          || request.auth.token.movixRole == 'user');
+    }
+
+    function validMovie(theaterId, movieId) {
+      return request.resource.data.keys().hasAll([
+          'id', 'title', 'description', 'genres', 'language', 'duration',
+          'rating', 'certification', 'posterUrl', 'bannerUrl', 'trailerUrl',
+          'theaters', 'isActive', 'theaterId', 'ownerUid', 'scheduleData',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'id', 'title', 'description', 'genres', 'language', 'duration',
+          'rating', 'certification', 'posterUrl', 'bannerUrl', 'trailerUrl',
+          'theaters', 'isActive', 'theaterId', 'ownerUid', 'scheduleData',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.id == movieId
+        && request.resource.data.theaterId == theaterId
+        && request.resource.data.theaters == [theaterId]
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.description is string
+        && request.resource.data.genres is list
+        && request.resource.data.language is string
+        && request.resource.data.duration is string
+        && request.resource.data.rating is number
+        && request.resource.data.certification is string
+        && request.resource.data.posterUrl is string
+        && request.resource.data.bannerUrl is string
+        && request.resource.data.trailerUrl is string
+        && request.resource.data.isActive is bool
+        && request.resource.data.scheduleData is map
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function validOwnerMovieUpdate(theaterId, movieId) {
+      return resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.theaterId == theaterId
+        && request.resource.data.theaters == [theaterId]
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'description', 'genres', 'language', 'duration', 'rating',
+          'certification', 'posterUrl', 'bannerUrl', 'trailerUrl', 'theaters',
+          'isActive', 'scheduleData', 'updatedAt'
+        ])
+        && request.resource.data.id == movieId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.description is string
+        && request.resource.data.genres is list
+        && request.resource.data.language is string
+        && request.resource.data.duration is string
+        && request.resource.data.rating is number
+        && request.resource.data.certification is string
+        && request.resource.data.posterUrl is string
+        && request.resource.data.bannerUrl is string
+        && request.resource.data.trailerUrl is string
+        && request.resource.data.isActive is bool
+        && request.resource.data.scheduleData is map;
+    }
+
     function validNewUserProfile() {
       return request.resource.data.keys().hasAll([
           'role',
@@ -92,17 +161,27 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Owner-controlled theater documents must be stored below their canonical
-    // theater key. The app currently persists Owner data locally; these rules
-    // become authoritative for any corresponding Firestore data.
+    // Owner-controlled theater documents are stored below their canonical key.
     match /theaters/{theaterId} {
       allow read, write: if isMovixAdmin()
         || isAssignedTheaterOwner(theaterId);
     }
 
-    match /theaters/{theaterId}/{document=**} {
-      allow read, write: if isMovixAdmin()
-        || isAssignedTheaterOwner(theaterId);
+    // Theater-scoped movie records. Normal signed-in users may read only active
+    // catalog entries; trusted Admins can manage the catalog; an Owner can only
+    // manage records created under their claimed theater and UID.
+    match /theaters/{theaterId}/movies/{movieId} {
+      allow get, list: if isMovixAdmin()
+        || isAssignedTheaterOwner(theaterId)
+        || (isActiveMovixUser() && resource.data.isActive == true);
+      allow create: if isMovixAdmin()
+        || (isAssignedTheaterOwner(theaterId) && validMovie(theaterId, movieId));
+      allow update: if isMovixAdmin()
+        || (isAssignedTheaterOwner(theaterId)
+          && validOwnerMovieUpdate(theaterId, movieId));
+      allow delete: if isMovixAdmin()
+        || (isAssignedTheaterOwner(theaterId)
+          && resource.data.ownerUid == request.auth.uid);
     }
 
     // The one-owner-per-theater registry is written only by the Admin SDK

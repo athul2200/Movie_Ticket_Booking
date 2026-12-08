@@ -6,6 +6,7 @@ import 'package:booking/data/mock_data.dart';
 import 'package:booking/models/movie_model.dart';
 import 'package:booking/widgets/app_image.dart';
 import 'package:booking/widgets/category_chips.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 /// ============================================================
 /// UpComing Screen — Displays owner-added movies that do NOT
@@ -26,7 +27,18 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
   bool _isSearching = false;
 
   @override
+  void initState() {
+    super.initState();
+    SupabaseCatalogService.instance.dataVersion.addListener(_refreshMovies);
+  }
+
+  void _refreshMovies() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    SupabaseCatalogService.instance.dataVersion.removeListener(_refreshMovies);
     _searchController.dispose();
     super.dispose();
   }
@@ -43,12 +55,19 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
     final selectedCategory = MockData.categories[_selectedCategoryIndex];
 
     return uniqueMovies.where((movie) {
-      final matchesCategory = selectedCategory == 'All Movies' ||
-          movie.genres.any((g) => g.trim().toLowerCase() == selectedCategory.trim().toLowerCase());
-      
-      final matchesSearch = _searchQuery.isEmpty ||
+      final matchesCategory =
+          selectedCategory == 'All Movies' ||
+          movie.genres.any(
+            (g) =>
+                g.trim().toLowerCase() == selectedCategory.trim().toLowerCase(),
+          );
+
+      final matchesSearch =
+          _searchQuery.isEmpty ||
           movie.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          movie.genres.any((g) => g.toLowerCase().contains(_searchQuery.toLowerCase()));
+          movie.genres.any(
+            (g) => g.toLowerCase().contains(_searchQuery.toLowerCase()),
+          );
 
       return matchesCategory && matchesSearch;
     }).toList();
@@ -94,35 +113,45 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                             children: [
                               Text(
                                 'Upcoming Movies',
-                                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
-                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineMedium
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.textPrimary,
+                                    ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 'Owner added releases coming soon',
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12,
-                                ),
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 12,
+                                    ),
                               ),
                             ],
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(AppRadius.full),
-                            border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                            border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.3),
+                            ),
                           ),
                           child: Text(
                             '${upcomingMovies.length} ${upcomingMovies.length == 1 ? "Movie" : "Movies"}',
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                         ),
                       ],
@@ -134,14 +163,29 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                       TextField(
                         controller: _searchController,
                         autofocus: true,
-                        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-                        onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 14,
+                        ),
+                        onChanged: (val) =>
+                            setState(() => _searchQuery = val.trim()),
                         decoration: InputDecoration(
                           hintText: 'Search upcoming movies...',
-                          hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 13),
-                          prefixIcon: const Icon(Icons.search, color: AppColors.primary, size: 20),
+                          hintStyle: const TextStyle(
+                            color: AppColors.textHint,
+                            fontSize: 13,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
                           suffixIcon: IconButton(
-                            icon: const Icon(Icons.clear, color: AppColors.textSecondary, size: 18),
+                            icon: const Icon(
+                              Icons.clear,
+                              color: AppColors.textSecondary,
+                              size: 18,
+                            ),
                             onPressed: () {
                               _searchController.clear();
                               setState(() {
@@ -152,14 +196,20 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                           ),
                           filled: true,
                           fillColor: AppColors.surface,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10,
+                            horizontal: 16,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.md),
                             borderSide: BorderSide.none,
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.md),
-                            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -218,13 +268,13 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                         const SizedBox(height: AppSpacing.lg),
                         Text(
                           'No Upcoming Movies',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
                                 color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
-                        
                       ],
                     ),
                   ),
@@ -234,16 +284,13 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final movie = upcomingMovies[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                        child: _buildUpcomingMovieCard(context, movie),
-                      );
-                    },
-                    childCount: upcomingMovies.length,
-                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final movie = upcomingMovies[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                      child: _buildUpcomingMovieCard(context, movie),
+                    );
+                  }, childCount: upcomingMovies.length),
                 ),
               ),
 
@@ -343,9 +390,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.divider.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: AppColors.divider.withValues(alpha: 0.6)),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadowColor.withValues(alpha: 0.1),
@@ -365,7 +410,9 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                   top: Radius.circular(AppRadius.lg),
                 ),
                 child: AppImage(
-                  urlOrPath: movie.bannerUrl.isNotEmpty ? movie.bannerUrl : movie.posterUrl,
+                  urlOrPath: movie.bannerUrl.isNotEmpty
+                      ? movie.bannerUrl
+                      : movie.posterUrl,
                   height: 160,
                   width: double.infinity,
                   fit: BoxFit.cover,
@@ -373,7 +420,11 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                     height: 160,
                     color: AppColors.cardBackground,
                     child: const Center(
-                      child: Icon(Icons.movie, size: 48, color: AppColors.textHint),
+                      child: Icon(
+                        Icons.movie,
+                        size: 48,
+                        color: AppColors.textHint,
+                      ),
                     ),
                   ),
                 ),
@@ -383,7 +434,9 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
               Positioned.fill(
                 child: Container(
                   decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(AppRadius.lg),
+                    ),
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
@@ -403,7 +456,10 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                 top: AppSpacing.sm,
                 left: AppSpacing.sm,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(AppRadius.full),
@@ -432,11 +488,16 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                 top: AppSpacing.sm,
                 right: AppSpacing.sm,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.15),
+                    ),
                   ),
                   child: Text(
                     movie.certification.isNotEmpty ? movie.certification : 'UA',
@@ -470,10 +531,16 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        const Icon(Icons.access_time, size: 14, color: AppColors.primary),
+                        const Icon(
+                          Icons.access_time,
+                          size: 14,
+                          color: AppColors.primary,
+                        ),
                         const SizedBox(width: 4),
                         Text(
-                          movie.duration.isNotEmpty ? movie.duration : 'Duration TBD',
+                          movie.duration.isNotEmpty
+                              ? movie.duration
+                              : 'Duration TBD',
                           style: const TextStyle(
                             color: Colors.white70,
                             fontSize: 12,
@@ -482,7 +549,10 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                         ),
                         if (movie.genres.isNotEmpty) ...[
                           const SizedBox(width: 8),
-                          const Text('•', style: TextStyle(color: Colors.white54)),
+                          const Text(
+                            '•',
+                            style: TextStyle(color: Colors.white54),
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             movie.genres.join(', '),
@@ -526,16 +596,21 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                 if (movie.theaters.isNotEmpty)
                   Row(
                     children: [
-                      const Icon(Icons.theater_comedy_outlined, size: 14, color: AppColors.textHint),
+                      const Icon(
+                        Icons.theater_comedy_outlined,
+                        size: 14,
+                        color: AppColors.textHint,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           'Added at: ${movie.theaters.join(", ")}',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textHint,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: AppColors.textHint,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                              ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -553,30 +628,51 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                         onPressed: () async {
                           final trailer = movie.trailerUrl.trim();
                           String formattedUrl = trailer;
-                          if (!formattedUrl.startsWith('http://') && !formattedUrl.startsWith('https://')) {
+                          if (!formattedUrl.startsWith('http://') &&
+                              !formattedUrl.startsWith('https://')) {
                             formattedUrl = 'https://$formattedUrl';
                           }
                           final uri = Uri.parse(formattedUrl);
                           try {
                             if (await canLaunchUrl(uri)) {
-                              await launchUrl(uri, mode: LaunchMode.externalApplication);
+                              await launchUrl(
+                                uri,
+                                mode: LaunchMode.externalApplication,
+                              );
                             } else {
-                              await launchUrl(uri, mode: LaunchMode.platformDefault);
+                              await launchUrl(
+                                uri,
+                                mode: LaunchMode.platformDefault,
+                              );
                             }
                           } catch (e) {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Could not open trailer: $trailer')),
+                                SnackBar(
+                                  content: Text(
+                                    'Could not open trailer: $trailer',
+                                  ),
+                                ),
                               );
                             }
                           }
                         },
-                        icon: const Icon(Icons.play_circle_fill, size: 18, color: AppColors.primary),
+                        icon: const Icon(
+                          Icons.play_circle_fill,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
                         label: const Text('Trailer'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.primary,
-                          side: const BorderSide(color: AppColors.primary, width: 1.2),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          side: const BorderSide(
+                            color: AppColors.primary,
+                            width: 1.2,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
@@ -604,7 +700,9 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppRadius.md),
-                            side: BorderSide(color: AppColors.divider.withValues(alpha: 0.8)),
+                            side: BorderSide(
+                              color: AppColors.divider.withValues(alpha: 0.8),
+                            ),
                           ),
                         ),
                       ),

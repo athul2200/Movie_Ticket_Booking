@@ -4,6 +4,7 @@ import 'package:booking/core/constants/app_constants.dart';
 import 'package:booking/core/utils/ist_time_utils.dart';
 import 'package:booking/data/mock_data.dart';
 import 'package:booking/models/movie_model.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 // ============================================================
 // EditScheduleDialog
@@ -152,8 +153,11 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
     }
     _availableDates = combinedDates;
 
-    _selectedDate = widget.initialDateLabel ??
-        (scheduledDates.isNotEmpty ? scheduledDates.first : _availableDates.first);
+    _selectedDate =
+        widget.initialDateLabel ??
+        (scheduledDates.isNotEmpty
+            ? scheduledDates.first
+            : _availableDates.first);
 
     _loadSchedulesForSelectedDate();
   }
@@ -183,7 +187,8 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
     for (final sc in _screens) {
       final occupied = <String>{};
       MockData.movieSchedules.forEach((title, dates) {
-        if (title.trim().toLowerCase() == widget.movieTitle.trim().toLowerCase()) {
+        if (title.trim().toLowerCase() ==
+            widget.movieTitle.trim().toLowerCase()) {
           return;
         }
         final tMap = dates[_selectedDate];
@@ -234,11 +239,25 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
       dateLabel: _selectedDate,
       screenTimes: screenTimesMap,
     );
+    try {
+      await SupabaseCatalogService.instance.saveTheaterSchedules(
+        widget.theaterName,
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Owner schedule sync failed: $error\n$stackTrace');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Schedule could not be synchronized: $error')),
+      );
+      return;
+    }
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Schedule updated successfully for ${widget.movieTitle}!'),
+          content: Text(
+            'Schedule updated successfully for ${widget.movieTitle}!',
+          ),
           backgroundColor: AppColors.greenAccent,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -312,15 +331,15 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                     Text(
                       'Edit Schedule',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
-                          ),
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                     Text(
                       '${widget.movieTitle} · ${widget.theaterName}',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+                        color: AppColors.textSecondary,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -345,9 +364,9 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                       Text(
                         _selectedDate,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
@@ -376,8 +395,9 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                                 color: isSelected
                                     ? AppColors.primary
                                     : AppColors.surface,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.full),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.full,
+                                ),
                                 border: Border.all(
                                   color: isSelected
                                       ? AppColors.primary
@@ -389,7 +409,8 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                                 date,
                                 style: TextStyle(
                                   color: isSelected
-                                      ? Colors.black // Yellow bg -> Black text
+                                      ? Colors
+                                            .black // Yellow bg -> Black text
                                       : AppColors.textPrimary,
                                   fontWeight: isSelected
                                       ? FontWeight.w700
@@ -413,7 +434,8 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                       if (totalAssignedShows > 0)
                         Text(
                           '$totalAssignedShows shows total',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -424,8 +446,8 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                   Text(
                     'Assign screens and choose show timings for all screens below:',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.md),
 
@@ -445,9 +467,7 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                         const SizedBox(width: 4),
                         Text(
                           'Occupied by another movie',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
+                          style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(color: AppColors.textHint),
                         ),
                       ],
@@ -481,8 +501,9 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.black, // Yellow bg -> Black text
-                disabledBackgroundColor:
-                    AppColors.primary.withValues(alpha: 0.6),
+                disabledBackgroundColor: AppColors.primary.withValues(
+                  alpha: 0.6,
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
@@ -500,14 +521,15 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
           SizedBox(
             width: double.infinity,
             child: TextButton(
-              onPressed:
-                  _saving ? null : () => Navigator.of(context).pop(false),
+              onPressed: _saving
+                  ? null
+                  : () => Navigator.of(context).pop(false),
               child: Text(
                 'Cancel',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -552,23 +574,27 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                 child: Icon(
                   Icons.tv_outlined,
                   size: 16,
-                  color: isAssigned ? AppColors.primary : AppColors.textSecondary,
+                  color: isAssigned
+                      ? AppColors.primary
+                      : AppColors.textSecondary,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
                 screen,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
               ),
               const Spacer(),
               // Assignment Badge
               if (isAssigned)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(AppRadius.full),
@@ -585,8 +611,10 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                 )
               else
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.background,
                     borderRadius: BorderRadius.circular(AppRadius.full),
@@ -610,9 +638,9 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
           Text(
             'Available Show Timings:',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
 
@@ -646,15 +674,15 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                     color: isSelected
                         ? AppColors.primary
                         : isOccupied
-                            ? AppColors.surface
-                            : AppColors.background,
+                        ? AppColors.surface
+                        : AppColors.background,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                     border: Border.all(
                       color: isSelected
                           ? AppColors.primary
                           : isOccupied
-                              ? AppColors.divider
-                              : AppColors.divider,
+                          ? AppColors.divider
+                          : AppColors.divider,
                       width: isSelected ? 1.5 : 1,
                     ),
                     boxShadow: isSelected
@@ -683,18 +711,19 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                       Text(
                         time,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontSize: 12,
-                              color: isSelected
-                                  ? Colors.black // Yellow bg -> Black text
-                                  : isOccupied
-                                      ? AppColors.textHint
-                                      : AppColors.textPrimary,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : isOccupied
-                                      ? FontWeight.w400
-                                      : FontWeight.w500,
-                            ),
+                          fontSize: 12,
+                          color: isSelected
+                              ? Colors
+                                    .black // Yellow bg -> Black text
+                              : isOccupied
+                              ? AppColors.textHint
+                              : AppColors.textPrimary,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : isOccupied
+                              ? FontWeight.w400
+                              : FontWeight.w500,
+                        ),
                       ),
                     ],
                   ),
@@ -728,8 +757,10 @@ class _MultiScreenScheduleSheetState extends State<_MultiScreenScheduleSheet> {
                   ),
                 ),
                 style: TextButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
@@ -755,9 +786,9 @@ class _SectionLabel extends StatelessWidget {
     return Text(
       label,
       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
-          ),
+        color: AppColors.textPrimary,
+        fontWeight: FontWeight.w700,
+      ),
     );
   }
 }

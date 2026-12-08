@@ -18,10 +18,7 @@ class ScheduledMovieInfo {
   final MovieModel movie;
   final List<String> showtimes;
 
-  const ScheduledMovieInfo({
-    required this.movie,
-    required this.showtimes,
-  });
+  const ScheduledMovieInfo({required this.movie, required this.showtimes});
 }
 
 class MockData {
@@ -63,7 +60,9 @@ class MockData {
     for (int i = 0; i < featuredMovies.length; i++) {
       final feat = featuredMovies[i];
       final matchIndex = allMovies.indexWhere(
-        (m) => m.id == feat.id || m.title.trim().toLowerCase() == feat.title.trim().toLowerCase(),
+        (m) =>
+            m.id == feat.id ||
+            m.title.trim().toLowerCase() == feat.title.trim().toLowerCase(),
       );
       if (matchIndex != -1) {
         featuredMovies[i] = allMovies[matchIndex];
@@ -111,12 +110,34 @@ class MockData {
     TheaterModel(
       name: 'Kairali',
       type: '',
-      showtimes: ['10:00 AM', '11:00 AM', '01:30 PM', '02:30 PM', '04:30 PM', '05:30 PM', '07:30 PM', '08:30 PM', '09:30 PM', '11:20 PM'],
+      showtimes: [
+        '10:00 AM',
+        '11:00 AM',
+        '01:30 PM',
+        '02:30 PM',
+        '04:30 PM',
+        '05:30 PM',
+        '07:30 PM',
+        '08:30 PM',
+        '09:30 PM',
+        '11:20 PM',
+      ],
     ),
     TheaterModel(
       name: 'Nila',
       type: '',
-      showtimes: ['10:00 AM', '11:00 AM', '01:30 PM', '02:30 PM', '04:30 PM', '05:30 PM', '07:30 PM', '08:30 PM', '09:30 PM', '11:20 PM'],
+      showtimes: [
+        '10:00 AM',
+        '11:00 AM',
+        '01:30 PM',
+        '02:30 PM',
+        '04:30 PM',
+        '05:30 PM',
+        '07:30 PM',
+        '08:30 PM',
+        '09:30 PM',
+        '11:20 PM',
+      ],
     ),
   ];
 
@@ -142,10 +163,25 @@ class MockData {
 
   static int get todayBookingsCount {
     final now = DateTime.now();
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     final todayStr = '${months[now.month - 1]} ${now.day}';
     return bookings.where((b) {
-      final isTodayDate = b.date.toLowerCase().contains(todayStr.toLowerCase()) || b.date.toLowerCase().contains('today');
+      final isTodayDate =
+          b.date.toLowerCase().contains(todayStr.toLowerCase()) ||
+          b.date.toLowerCase().contains('today');
       return isTodayDate && b.status != 'Cancelled';
     }).length;
   }
@@ -153,7 +189,8 @@ class MockData {
   static int get activeMoviesCount => allMovies.where((m) => m.isActive).length;
 
   // ── Global Movie Schedules (Movie -> DateLabel -> Theater -> Screen -> Times) ──
-  static Map<String, Map<String, Map<String, Map<String, List<String>>>>> movieSchedules = {};
+  static Map<String, Map<String, Map<String, Map<String, List<String>>>>>
+  movieSchedules = {};
 
   /// Case-insensitive, resilient theater name comparison that also handles
   /// trailing "Theater" or "• Screen" prefixes/suffixes.
@@ -178,7 +215,8 @@ class MockData {
         final dates = entry.value;
         for (final dateEntry in dates.values) {
           for (final theaterEntry in dateEntry.entries) {
-            final matchesTheater = theaterName == null ||
+            final matchesTheater =
+                theaterName == null ||
                 theaterName.trim().toLowerCase() == 'all' ||
                 theaterMatches(theaterEntry.key, theaterName);
             if (matchesTheater) {
@@ -211,7 +249,8 @@ class MockData {
         theatersMap.forEach((thName, screensMap) {
           if (theaterMatches(thName, theaterName)) {
             screensMap.forEach((scName, times) {
-              if (scName.trim().toLowerCase() == targetScreen && times.isNotEmpty) {
+              if (scName.trim().toLowerCase() == targetScreen &&
+                  times.isNotEmpty) {
                 movieShowtimesMap.putIfAbsent(movieTitle, () => <String>{});
                 movieShowtimesMap[movieTitle]!.addAll(times);
               }
@@ -241,10 +280,7 @@ class MockData {
         ),
       );
       final sortedTimes = timesSet.toList()..sort();
-      result.add(ScheduledMovieInfo(
-        movie: movie,
-        showtimes: sortedTimes,
-      ));
+      result.add(ScheduledMovieInfo(movie: movie, showtimes: sortedTimes));
     });
 
     return result;
@@ -302,8 +338,6 @@ class MockData {
     if (screenMap.isEmpty) dateMap.remove(theaterKey);
     if (dateMap.isEmpty) movieSchedules[schedKey]!.remove(dateLabel);
     if (movieSchedules[schedKey]!.isEmpty) movieSchedules.remove(schedKey);
-
-    await saveAll();
   }
 
   /// Returns the list of screens for a theater, defaulting to ['Screen 01', 'Screen 02'].
@@ -379,7 +413,9 @@ class MockData {
           );
           allMovies[movieIdx] = updated;
           final featIdx = featuredMovies.indexWhere(
-            (m) => m.id == currentMovie.id || m.title.trim().toLowerCase() == titleKey,
+            (m) =>
+                m.id == currentMovie.id ||
+                m.title.trim().toLowerCase() == titleKey,
           );
           if (featIdx != -1) {
             featuredMovies[featIdx] = updated;
@@ -387,8 +423,6 @@ class MockData {
         }
       }
     }
-
-    await saveAll();
   }
 
   static void _seedDefaultSchedulesIfNeeded() {
@@ -402,10 +436,14 @@ class MockData {
 
   // ── Per-Movie User Ratings (Movie title -> List<double>) ──
   static Map<String, List<double>> movieRatings = {};
+  static Map<String, List<double>> supabaseMovieRatings = {};
 
   static double getAverageRating(MovieModel movie) {
-    final ratings = movieRatings[movie.title];
-    if (ratings != null && ratings.isNotEmpty) {
+    final ratings = [
+      ...?movieRatings[movie.title],
+      ...?supabaseMovieRatings[movie.title],
+    ];
+    if (ratings.isNotEmpty) {
       final sum = ratings.reduce((a, b) => a + b);
       final avg = sum / ratings.length;
       return double.parse(avg.toStringAsFixed(1));
@@ -414,8 +452,8 @@ class MockData {
   }
 
   static int getReviewCount(MovieModel movie) {
-    final ratings = movieRatings[movie.title];
-    return ratings?.length ?? 0;
+    return (movieRatings[movie.title]?.length ?? 0) +
+        (supabaseMovieRatings[movie.title]?.length ?? 0);
   }
 
   static Future<void> addMovieRating(String movieTitle, double rating) async {
@@ -426,15 +464,12 @@ class MockData {
 
   // ── Global Screen Prices (Theater -> Screen -> Price) ──
   static Map<String, Map<String, double>> screenPrices = {
-    'Kairali': {
-      'Screen 01': 130.00,
-      'Screen 02': 105.00,
-    },
-    'Nila': {
-      'Screen 01': 105.00,
-      'Screen 02': 130.00,
-    },
+    'Kairali': {'Screen 01': 130.00, 'Screen 02': 105.00},
+    'Nila': {'Screen 01': 105.00, 'Screen 02': 130.00},
   };
+
+  /// Screen capacities loaded from the shared Supabase catalog.
+  static Map<String, Map<String, int>> screenCapacities = {};
 
   // ── Global Blocked Seats (AuditoriumKey -> List of seat IDs) ──
   // Key format: "cinema|||screen|||showtime"  (triple-pipe to avoid clashes with spaces/colons)
@@ -447,7 +482,11 @@ class MockData {
   /// Returns blocked seat IDs for an exact cinema + screen + showtime combination.
   /// If [showtime] is omitted, returns all blocked seats for cinema + screen across
   /// every showtime (used by owner module overview).
-  static Set<String> getBlockedSeats(String cinema, String screen, [String? showtime]) {
+  static Set<String> getBlockedSeats(
+    String cinema,
+    String screen, [
+    String? showtime,
+  ]) {
     final result = <String>{};
     final targetCinema = cinema.trim().toLowerCase();
     final targetScreen = screen.trim().toLowerCase();
@@ -487,22 +526,25 @@ class MockData {
   // ── Seating Layouts (Theater -> Screen -> List<SeatRow>) ──
   // Held purely in memory; mutated live by the layout editor.
   static Map<String, Map<String, List<SeatRow>>> screenLayouts = {
-    'Kairali': {
-      'Screen 01': _defaultRows(),
-      'Screen 02': _defaultRows(),
-    },
-    'Nila': {
-      'Screen 01': _defaultRows(),
-      'Screen 02': _defaultRows(),
-    },
+    'Kairali': {'Screen 01': _defaultRows(), 'Screen 02': _defaultRows()},
+    'Nila': {'Screen 01': _defaultRows(), 'Screen 02': _defaultRows()},
   };
 
   /// Builds the standard default layout: rows A–J with 16 seats each,
   /// matching the user-facing seat selection screen.
   static List<SeatRow> _defaultRows() {
-    return ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']
-        .map((r) => SeatRow(rowName: r, seatCount: 16))
-        .toList();
+    return [
+      'A',
+      'B',
+      'C',
+      'D',
+      'E',
+      'F',
+      'G',
+      'H',
+      'I',
+      'J',
+    ].map((r) => SeatRow(rowName: r, seatCount: 16)).toList();
   }
 
   /// Returns a fresh default layout used to reset a screen.
@@ -588,7 +630,8 @@ class MockData {
     if (movieSchedulesJson != null) {
       try {
         final Map<String, dynamic> decoded = json.decode(movieSchedulesJson);
-        final Map<String, Map<String, Map<String, Map<String, List<String>>>>> parsed = {};
+        final Map<String, Map<String, Map<String, Map<String, List<String>>>>>
+        parsed = {};
         decoded.forEach((movie, dates) {
           if (dates is Map<String, dynamic>) {
             parsed[movie] = {};
@@ -600,8 +643,9 @@ class MockData {
                     parsed[movie]![date]![theater] = {};
                     screens.forEach((screen, times) {
                       if (times is List) {
-                        parsed[movie]![date]![theater]![screen] =
-                            times.map((t) => t.toString()).toList();
+                        parsed[movie]![date]![theater]![screen] = times
+                            .map((t) => t.toString())
+                            .toList();
                       }
                     });
                   }
@@ -625,7 +669,10 @@ class MockData {
         decoded.forEach((movieTitle, castList) {
           if (castList is List) {
             parsed[movieTitle] = castList
-                .map((e) => cast_model.CastModel.fromJson(e as Map<String, dynamic>))
+                .map(
+                  (e) =>
+                      cast_model.CastModel.fromJson(e as Map<String, dynamic>),
+                )
                 .toList();
           }
         });
@@ -642,7 +689,9 @@ class MockData {
         final Map<String, List<double>> parsed = {};
         decoded.forEach((movieTitle, list) {
           if (list is List) {
-            parsed[movieTitle] = list.map((e) => (e as num).toDouble()).toList();
+            parsed[movieTitle] = list
+                .map((e) => (e as num).toDouble())
+                .toList();
           }
         });
         movieRatings = parsed;
@@ -716,30 +765,22 @@ class MockData {
     syncFeaturedMovies();
     final prefs = await SharedPreferences.getInstance();
 
-    await prefs.setString('allMovies', json.encode(allMovies.map((e) => e.toJson()).toList()));
-    await prefs.setString('featuredMovies', json.encode(featuredMovies.map((e) => e.toJson()).toList()));
-    await prefs.setString('theaters', json.encode(theaters.map((e) => e.toJson()).toList()));
-    await prefs.setString('bookings', json.encode(bookings.map((e) => e.toJson()).toList()));
-    await prefs.setString('users', json.encode(users.map((e) => e.toJson()).toList()));
-    await prefs.setString('reviews', json.encode(reviews.map((e) => e.toJson()).toList()));
-    await prefs.setString('movieSchedules', json.encode(movieSchedules));
-    await prefs.setString('screenPrices', json.encode(screenPrices));
-    await prefs.setString('blockedSeats', json.encode(blockedSeats));
+    // Movie catalog, theaters, screens, cast, and schedules are managed by
+    // SupabaseCatalogService. Keep legacy preference keys readable for the
+    // one-time migration, but do not use this method as their live storage.
     await prefs.setString(
-      'movieCast',
-      json.encode(movieCast.map((k, v) => MapEntry(k, v.map((c) => c.toJson()).toList()))),
+      'bookings',
+      json.encode(bookings.map((e) => e.toJson()).toList()),
     );
+    await prefs.setString(
+      'users',
+      json.encode(users.map((e) => e.toJson()).toList()),
+    );
+    await prefs.setString(
+      'reviews',
+      json.encode(reviews.map((e) => e.toJson()).toList()),
+    );
+    await prefs.setString('blockedSeats', json.encode(blockedSeats));
     await prefs.setString('movieRatings', json.encode(movieRatings));
-
-    final Map<String, dynamic> encodedLayouts = {};
-    screenLayouts.forEach((theater, screens) {
-      final Map<String, dynamic> screensMap = {};
-      screens.forEach((screen, rows) {
-        screensMap[screen] = rows.map((r) => r.toJson()).toList();
-      });
-      encodedLayouts[theater] = screensMap;
-    });
-    await prefs.setString('screenLayouts', json.encode(encodedLayouts));
   }
 }
-

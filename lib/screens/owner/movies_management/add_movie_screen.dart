@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:booking/models/movie_model.dart';
@@ -10,6 +13,7 @@ import 'package:booking/screens/owner/widgets/admin_app_bar.dart';
 import 'package:booking/screens/owner/widgets/admin_text_field.dart';
 import 'package:booking/screens/owner/widgets/admin_dropdown.dart';
 import 'package:booking/widgets/app_image.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 /// ============================================================
 /// Add / Edit Movie Screen — Pure form for entering movie details
@@ -61,9 +65,9 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
     super.initState();
     final movie = widget.movieToEdit;
 
-    _selectedTheaters = movie != null
-        ? Set<String>.from(movie.theaters)
-        : {widget.theaterName};
+    // Owners are authorized for one theater. The existing form has no theater
+    // picker, so edits and new movies stay scoped to that assigned theater.
+    _selectedTheaters = {widget.theaterName};
 
     _titleCtrl = TextEditingController(text: movie?.title ?? '');
     _descriptionCtrl = TextEditingController(text: movie?.description ?? '');
@@ -72,7 +76,8 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
     _posterUrlCtrl = TextEditingController();
 
     if (movie != null) {
-      final isUrl = movie.posterUrl.startsWith('http://') ||
+      final isUrl =
+          movie.posterUrl.startsWith('http://') ||
           movie.posterUrl.startsWith('https://') ||
           movie.posterUrl.startsWith('blob:') ||
           movie.posterUrl.startsWith('data:');
@@ -138,15 +143,19 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
       final ImagePicker picker = ImagePicker();
       final XFile? image = await picker.pickImage(source: ImageSource.gallery);
       if (image != null) {
+        final selectedPath = kIsWeb
+            ? 'data:${image.mimeType ?? 'image/jpeg'};base64,'
+                  '${base64Encode(await image.readAsBytes())}'
+            : image.path;
         setState(() {
-          _uploadedPosterPath = image.path;
+          _uploadedPosterPath = selectedPath;
         });
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to pick image: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to pick image: $e')));
       }
     }
   }
@@ -160,7 +169,9 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
         return;
       } else if (_posterSource == 'Upload' && _uploadedPosterPath == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please select a poster image from device.')),
+          const SnackBar(
+            content: Text('Please select a poster image from device.'),
+          ),
         );
         return;
       }
@@ -176,7 +187,9 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
 
       if (widget.movieToEdit != null) {
         final movieToEdit = widget.movieToEdit!;
-        final existingIndex = MockData.allMovies.indexWhere((m) => m.id == movieToEdit.id);
+        final existingIndex = MockData.allMovies.indexWhere(
+          (m) => m.id == movieToEdit.id,
+        );
 
         final updatedMovie = MovieModel(
           id: movieToEdit.id,
@@ -196,7 +209,9 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
         if (existingIndex != -1) {
           MockData.allMovies[existingIndex] = updatedMovie;
         }
-        final featIndex = MockData.featuredMovies.indexWhere((m) => m.id == movieToEdit.id);
+        final featIndex = MockData.featuredMovies.indexWhere(
+          (m) => m.id == movieToEdit.id,
+        );
         if (featIndex != -1) {
           MockData.featuredMovies[featIndex] = updatedMovie;
         }
@@ -204,15 +219,44 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
         if (_castMembers.isNotEmpty) {
           MockData.movieCast[updatedTitle] = _castMembers
               .where((c) => c.nameCtrl.text.trim().isNotEmpty)
-              .map((c) => CastModel(
-                    name: c.nameCtrl.text.trim(),
-                    role: c.selectedRole,
-                    imageUrl: 'https://picsum.photos/seed/${Uri.encodeComponent(c.nameCtrl.text.trim())}/200/200',
-                  ))
+              .map(
+                (c) => CastModel(
+                  name: c.nameCtrl.text.trim(),
+                  role: c.selectedRole,
+                  imageUrl:
+                      'https://picsum.photos/seed/${Uri.encodeComponent(c.nameCtrl.text.trim())}/200/200',
+                ),
+              )
               .toList();
         }
 
-        await MockData.saveAll();
+        try {
+          final savedMovie = await SupabaseCatalogService.instance
+              .saveOwnerMovie(
+                movie: updatedMovie,
+                theaterId: widget.theaterName,
+              );
+          if (existingIndex != -1) {
+            MockData.allMovies[existingIndex] = savedMovie;
+          }
+          if (featIndex != -1) MockData.featuredMovies[featIndex] = savedMovie;
+        } catch (error, stackTrace) {
+          debugPrint('Owner movie save failed: $error\n$stackTrace');
+          if (existingIndex != -1) {
+            MockData.allMovies[existingIndex] = movieToEdit;
+          }
+          if (featIndex != -1) MockData.featuredMovies[featIndex] = movieToEdit;
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Movie could not be saved to the shared catalog: $error',
+                ),
+              ),
+            );
+          }
+          return;
+        }
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -239,10 +283,31 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
             trailerUrl: _trailerCtrl.text.trim(),
             theaters: theatersToSave,
           );
-          MockData.allMovies[existingIdx] = updated;
-          final featIdx = MockData.featuredMovies.indexWhere((m) => m.id == existing.id);
+          MovieModel savedMovie;
+          try {
+            savedMovie = await SupabaseCatalogService.instance.saveOwnerMovie(
+              movie: updated,
+              theaterId: widget.theaterName,
+            );
+          } catch (error, stackTrace) {
+            debugPrint('Owner movie save failed: $error\n$stackTrace');
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Movie could not be saved to the shared catalog: $error',
+                  ),
+                ),
+              );
+            }
+            return;
+          }
+          MockData.allMovies[existingIdx] = savedMovie;
+          final featIdx = MockData.featuredMovies.indexWhere(
+            (m) => m.id == existing.id,
+          );
           if (featIdx != -1) {
-            MockData.featuredMovies[featIdx] = updated;
+            MockData.featuredMovies[featIdx] = savedMovie;
           }
         } else {
           final newMovie = MovieModel(
@@ -260,22 +325,43 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
             isActive: true,
           );
 
-          MockData.allMovies.insert(0, newMovie);
-          MockData.featuredMovies.insert(0, newMovie);
+          MovieModel savedMovie;
+          try {
+            savedMovie = await SupabaseCatalogService.instance.saveOwnerMovie(
+              movie: newMovie,
+              theaterId: widget.theaterName,
+            );
+          } catch (error, stackTrace) {
+            debugPrint('Owner movie save failed: $error\n$stackTrace');
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Movie could not be saved to the shared catalog: $error',
+                  ),
+                ),
+              );
+            }
+            return;
+          }
+          MockData.allMovies.insert(0, savedMovie);
+          MockData.featuredMovies.insert(0, savedMovie);
         }
 
         if (_castMembers.isNotEmpty) {
           MockData.movieCast[updatedTitle] = _castMembers
               .where((c) => c.nameCtrl.text.trim().isNotEmpty)
-              .map((c) => CastModel(
-                    name: c.nameCtrl.text.trim(),
-                    role: c.selectedRole,
-                    imageUrl: 'https://picsum.photos/seed/${Uri.encodeComponent(c.nameCtrl.text.trim())}/200/200',
-                  ))
+              .map(
+                (c) => CastModel(
+                  name: c.nameCtrl.text.trim(),
+                  role: c.selectedRole,
+                  imageUrl:
+                      'https://picsum.photos/seed/${Uri.encodeComponent(c.nameCtrl.text.trim())}/200/200',
+                ),
+              )
               .toList();
         }
 
-        await MockData.saveAll();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -324,23 +410,31 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
               AdminTextField(
                 controller: _titleCtrl,
                 hintText: 'e.g. Interstellar',
-                validator: (val) => val == null || val.isEmpty ? 'Required' : null,
+                validator: (val) =>
+                    val == null || val.isEmpty ? 'Required' : null,
               ),
               const SizedBox(height: AppSpacing.md),
 
               // ── Description ──
-              Text('Movie Description', style: Theme.of(context).textTheme.bodyMedium),
+              Text(
+                'Movie Description',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
               const SizedBox(height: AppSpacing.xs),
               AdminTextField(
                 controller: _descriptionCtrl,
                 hintText: 'Enter synopsis or overview...',
                 maxLines: 3,
-                validator: (val) => val == null || val.isEmpty ? 'Required' : null,
+                validator: (val) =>
+                    val == null || val.isEmpty ? 'Required' : null,
               ),
               const SizedBox(height: AppSpacing.md),
 
               // ── Poster Selection ──
-              Text('Movie Poster', style: Theme.of(context).textTheme.bodyMedium),
+              Text(
+                'Movie Poster',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
               const SizedBox(height: AppSpacing.xs),
               Row(
                 children: [
@@ -372,26 +466,41 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 AdminTextField(
                   controller: _posterUrlCtrl,
                   hintText: 'https://example.com/poster.jpg',
-                  prefixIcon: const Icon(Icons.link, color: AppColors.textSecondary, size: 20),
+                  prefixIcon: const Icon(
+                    Icons.link,
+                    color: AppColors.textSecondary,
+                    size: 20,
+                  ),
                 )
               else if (_uploadedPosterPath == null)
                 GestureDetector(
                   onTap: _pickPosterImage,
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.lg,
+                      horizontal: AppSpacing.md,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(AppRadius.md),
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.4), width: 1.5),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.4),
+                        width: 1.5,
+                      ),
                     ),
                     child: Column(
                       children: [
-                        const Icon(Icons.cloud_upload_outlined, color: AppColors.primary, size: 32),
+                        const Icon(
+                          Icons.cloud_upload_outlined,
+                          color: AppColors.primary,
+                          size: 32,
+                        ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           'Tap to select image from device gallery',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -424,21 +533,40 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                             GestureDetector(
                               onTap: _pickPosterImage,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
                                 decoration: BoxDecoration(
                                   color: AppColors.primary,
-                                  borderRadius: BorderRadius.circular(AppRadius.full),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.full,
+                                  ),
                                 ),
-                                child: const Text('Change', style: TextStyle(color: Colors.white, fontSize: 11)),
+                                child: const Text(
+                                  'Change',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 6),
                             GestureDetector(
-                              onTap: () => setState(() => _uploadedPosterPath = null),
+                              onTap: () =>
+                                  setState(() => _uploadedPosterPath = null),
                               child: Container(
                                 padding: const EdgeInsets.all(6),
-                                decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
-                                child: const Icon(Icons.close, size: 16, color: Colors.white),
+                                decoration: const BoxDecoration(
+                                  color: Colors.black54,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.close,
+                                  size: 16,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ],
@@ -456,20 +584,42 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Language', style: Theme.of(context).textTheme.bodyMedium),
+                        Text(
+                          'Language',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
                         const SizedBox(height: AppSpacing.xs),
                         AdminDropdown<String>(
                           value: _selectedLanguage,
                           items: const [
-                            DropdownMenuItem(value: 'Malayalam', child: Text('Malayalam')),
-                            DropdownMenuItem(value: 'Tamil', child: Text('Tamil')),
-                            DropdownMenuItem(value: 'Telugu', child: Text('Telugu')),
-                            DropdownMenuItem(value: 'Kannada', child: Text('Kannada')),
-                            DropdownMenuItem(value: 'Hindi', child: Text('Hindi')),
-                            DropdownMenuItem(value: 'English', child: Text('English')),
+                            DropdownMenuItem(
+                              value: 'Malayalam',
+                              child: Text('Malayalam'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Tamil',
+                              child: Text('Tamil'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Telugu',
+                              child: Text('Telugu'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Kannada',
+                              child: Text('Kannada'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Hindi',
+                              child: Text('Hindi'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'English',
+                              child: Text('English'),
+                            ),
                           ],
                           onChanged: (val) {
-                            if (val != null) setState(() => _selectedLanguage = val);
+                            if (val != null)
+                              setState(() => _selectedLanguage = val);
                           },
                         ),
                       ],
@@ -480,7 +630,10 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Sensor Certificate', style: Theme.of(context).textTheme.bodyMedium),
+                        Text(
+                          'Sensor Certificate',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
                         const SizedBox(height: AppSpacing.xs),
                         AdminDropdown<String>(
                           value: _selectedCertification,
@@ -489,7 +642,8 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                             DropdownMenuItem(value: 'U', child: Text('U')),
                           ],
                           onChanged: (val) {
-                            if (val != null) setState(() => _selectedCertification = val);
+                            if (val != null)
+                              setState(() => _selectedCertification = val);
                           },
                         ),
                       ],
@@ -507,32 +661,50 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 keyboardType: TextInputType.datetime,
                 inputFormatters: [TimeDurationFormatter()],
                 hintText: 'HH:MM (e.g. 02:30)',
-                validator: (val) => val == null || val.isEmpty ? 'Required' : null,
-                suffixIcon: const Icon(Icons.access_time, color: AppColors.textSecondary, size: 20),
+                validator: (val) =>
+                    val == null || val.isEmpty ? 'Required' : null,
+                suffixIcon: const Icon(
+                  Icons.access_time,
+                  color: AppColors.textSecondary,
+                  size: 20,
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
 
               // ── Trailer Link ──
-              Text('YouTube Trailer Link', style: Theme.of(context).textTheme.bodyMedium),
+              Text(
+                'YouTube Trailer Link',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
               const SizedBox(height: AppSpacing.xs),
               AdminTextField(
                 controller: _trailerCtrl,
                 hintText: 'https://youtube.com/watch?v=...',
-                validator: (val) => val == null || val.isEmpty ? 'Required' : null,
-                prefixIcon: const Icon(Icons.play_circle_outline, color: AppColors.textSecondary, size: 20),
+                validator: (val) =>
+                    val == null || val.isEmpty ? 'Required' : null,
+                prefixIcon: const Icon(
+                  Icons.play_circle_outline,
+                  color: AppColors.textSecondary,
+                  size: 20,
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
-
-
 
               // ── Cast Members ──
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Cast & Crew', style: Theme.of(context).textTheme.bodyMedium),
+                  Text(
+                    'Cast & Crew',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                   TextButton.icon(
                     onPressed: _addCastMember,
-                    icon: const Icon(Icons.add_circle_outline, size: 16, color: AppColors.primary),
+                    icon: const Icon(
+                      Icons.add_circle_outline,
+                      size: 16,
+                      color: AppColors.primary,
+                    ),
                     label: const Text('Add Member'),
                   ),
                 ],
@@ -559,18 +731,35 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                           child: AdminDropdown<String>(
                             value: castEntry.selectedRole,
                             items: const [
-                              DropdownMenuItem(value: 'ACTOR', child: Text('ACTOR')),
-                              DropdownMenuItem(value: 'DIRECTOR', child: Text('DIRECTOR')),
-                              DropdownMenuItem(value: 'WRITER', child: Text('WRITER')),
-                              DropdownMenuItem(value: 'PRODUCER', child: Text('PRODUCER')),
+                              DropdownMenuItem(
+                                value: 'ACTOR',
+                                child: Text('ACTOR'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'DIRECTOR',
+                                child: Text('DIRECTOR'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'WRITER',
+                                child: Text('WRITER'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'PRODUCER',
+                                child: Text('PRODUCER'),
+                              ),
                             ],
                             onChanged: (val) {
-                              if (val != null) setState(() => castEntry.selectedRole = val);
+                              if (val != null)
+                                setState(() => castEntry.selectedRole = val);
                             },
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.remove_circle_outline, color: Colors.red, size: 20),
+                          icon: const Icon(
+                            Icons.remove_circle_outline,
+                            color: Colors.red,
+                            size: 20,
+                          ),
                           onPressed: () => _removeCastMember(idx),
                         ),
                       ],
@@ -588,11 +777,16 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.textBlack,
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
                   ),
                   child: Text(
                     isEdit ? 'Save Changes' : 'Add Movie',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
               ),

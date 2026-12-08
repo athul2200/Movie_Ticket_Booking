@@ -4,6 +4,9 @@ import 'package:booking/core/constants/app_constants.dart';
 import 'package:booking/screens/owner/widgets/admin_text_field.dart';
 import 'package:booking/screens/owner/widgets/admin_dropdown.dart';
 import 'package:booking/screens/owner/widgets/admin_button.dart';
+import 'package:booking/data/mock_data.dart';
+import 'package:booking/models/seat_row_model.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 class OwnerAddScreen extends StatefulWidget {
   final String theaterName;
@@ -18,7 +21,7 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
   final TextEditingController _capacityCtrl = TextEditingController(
     text: '120',
   );
-  
+
   final Map<String, TextEditingController> _rowControllers = {
     'A': TextEditingController(text: '12'),
     'B': TextEditingController(text: '12'),
@@ -186,14 +189,8 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                   AdminDropdown<String>(
                     value: _selectedProjection,
                     items: const [
-                      DropdownMenuItem(
-                        value: 'Laser',
-                        child: Text('Laser'),
-                      ),
-                      DropdownMenuItem(
-                        value: '2D',
-                        child: Text('2D'),
-                      ),
+                      DropdownMenuItem(value: 'Laser', child: Text('Laser')),
+                      DropdownMenuItem(value: '2D', child: Text('2D')),
                       DropdownMenuItem(
                         value: 'Dolby Cinema',
                         child: Text('Dolby Cinema'),
@@ -296,8 +293,75 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                   AdminButton(
                     text: 'Create Screen',
                     icon: Icons.add_circle_outline,
-                    onPressed: () {
-                      Navigator.pop(context);
+                    onPressed: () async {
+                      final name = _nameCtrl.text.trim();
+                      final capacity = int.tryParse(_capacityCtrl.text.trim());
+                      if (name.isEmpty || capacity == null || capacity < 1) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Enter a screen name and valid capacity.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      final screenNames =
+                          MockData.screenPrices[widget.theaterName]?.keys ??
+                          const <String>[];
+                      if (screenNames.any(
+                        (screen) => screen.toLowerCase() == name.toLowerCase(),
+                      )) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'A screen with this name already exists.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      final rows = _rowControllers.entries
+                          .map(
+                            (entry) => SeatRow(
+                              rowName: entry.key,
+                              seatCount: int.tryParse(entry.value.text) ?? 0,
+                            ),
+                          )
+                          .where((row) => row.seatCount > 0)
+                          .toList();
+                      MockData.screenPrices.putIfAbsent(
+                        widget.theaterName,
+                        () => {},
+                      )[name] = 140;
+                      MockData.screenCapacities.putIfAbsent(
+                        widget.theaterName,
+                        () => {},
+                      )[name] = capacity;
+                      MockData.screenLayouts.putIfAbsent(
+                        widget.theaterName,
+                        () => {},
+                      )[name] = rows;
+                      final navigator = Navigator.of(context);
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        await SupabaseCatalogService.instance
+                            .saveTheaterScreens(widget.theaterName);
+                        if (mounted) navigator.pop(true);
+                      } catch (error, stackTrace) {
+                        debugPrint(
+                          'Screen creation failed: $error\n$stackTrace',
+                        );
+                        if (mounted) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Screen could not be saved: $error',
+                              ),
+                            ),
+                          );
+                        }
+                      }
                     },
                   ),
                 ],
@@ -379,7 +443,6 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                 ),
               ),
             ),
-
           ],
         ),
       ],

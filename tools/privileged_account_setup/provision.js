@@ -143,6 +143,8 @@ async function main() {
     const claims = { ...(assignment.user.customClaims ?? {}) };
     delete claims.theaterId;
     claims.movixRole = assignment.role;
+    claims.role = 'authenticated';
+    claims.movixActive = true;
     if (assignment.theaterId) claims.theaterId = assignment.theaterId;
     await auth.setCustomUserClaims(assignment.user.uid, claims);
     console.log(`Provisioned ${assignment.role}${assignment.theaterId ? ` for ${assignment.theaterId}` : ''}: ${assignment.email}`);

@@ -5,6 +5,7 @@ import 'package:booking/data/mock_data.dart';
 import 'package:booking/models/theater_model.dart';
 import 'package:booking/models/movie_model.dart';
 import 'package:booking/widgets/app_image.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 /// ============================================================
 /// Theaters Screen — Displays all available theaters in the User module
@@ -23,7 +24,18 @@ class _TheatersScreenState extends State<TheatersScreen> {
   bool _isSearching = false;
 
   @override
+  void initState() {
+    super.initState();
+    SupabaseCatalogService.instance.dataVersion.addListener(_refreshMovies);
+  }
+
+  void _refreshMovies() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    SupabaseCatalogService.instance.dataVersion.removeListener(_refreshMovies);
     _searchController.dispose();
     super.dispose();
   }
@@ -42,7 +54,9 @@ class _TheatersScreenState extends State<TheatersScreen> {
 
   List<MovieModel> _getMoviesForTheater(String theaterName) {
     final movies = MockData.allMovies.where((m) {
-      final matchesTheater = m.theaters.any((t) => MockData.theaterMatches(t, theaterName));
+      final matchesTheater = m.theaters.any(
+        (t) => MockData.theaterMatches(t, theaterName),
+      );
       final hasSchedule = MockData.isMovieScheduled(m.title, theaterName);
       return m.isActive && (matchesTheater || hasSchedule);
     }).toList();
@@ -101,35 +115,45 @@ class _TheatersScreenState extends State<TheatersScreen> {
                             children: [
                               Text(
                                 'Theaters',
-                                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
-                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .headlineMedium
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.textPrimary,
+                                    ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 'Explore cinemas and showtimes near you',
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12,
-                                ),
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 12,
+                                    ),
                               ),
                             ],
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(AppRadius.full),
-                            border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                            border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.3),
+                            ),
                           ),
                           child: Text(
                             '${theaters.length} ${theaters.length == 1 ? "Theater" : "Theaters"}',
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                         ),
                       ],
@@ -141,14 +165,29 @@ class _TheatersScreenState extends State<TheatersScreen> {
                       TextField(
                         controller: _searchController,
                         autofocus: true,
-                        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-                        onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 14,
+                        ),
+                        onChanged: (val) =>
+                            setState(() => _searchQuery = val.trim()),
                         decoration: InputDecoration(
                           hintText: 'Search theaters by name...',
-                          hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 13),
-                          prefixIcon: const Icon(Icons.search, color: AppColors.primary, size: 20),
+                          hintStyle: const TextStyle(
+                            color: AppColors.textHint,
+                            fontSize: 13,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
                           suffixIcon: IconButton(
-                            icon: const Icon(Icons.clear, color: AppColors.textSecondary, size: 18),
+                            icon: const Icon(
+                              Icons.clear,
+                              color: AppColors.textSecondary,
+                              size: 18,
+                            ),
                             onPressed: () {
                               _searchController.clear();
                               setState(() {
@@ -159,14 +198,20 @@ class _TheatersScreenState extends State<TheatersScreen> {
                           ),
                           filled: true,
                           fillColor: AppColors.surface,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10,
+                            horizontal: 16,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.md),
                             borderSide: BorderSide.none,
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.md),
-                            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -210,19 +255,19 @@ class _TheatersScreenState extends State<TheatersScreen> {
                         const SizedBox(height: AppSpacing.lg),
                         Text(
                           'No Theaters Found',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           _searchQuery.isNotEmpty
                               ? 'No theaters match "$_searchQuery".'
                               : 'No theaters are currently available.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.textSecondary),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -234,16 +279,13 @@ class _TheatersScreenState extends State<TheatersScreen> {
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final theater = theaters[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                        child: _buildTheaterCard(context, theater),
-                      );
-                    },
-                    childCount: theaters.length,
-                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final theater = theaters[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                      child: _buildTheaterCard(context, theater),
+                    );
+                  }, childCount: theaters.length),
                 ),
               ),
 
@@ -347,9 +389,7 @@ class _TheatersScreenState extends State<TheatersScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: AppColors.divider.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: AppColors.divider.withValues(alpha: 0.6)),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadowColor.withValues(alpha: 0.1),
@@ -394,26 +434,36 @@ class _TheatersScreenState extends State<TheatersScreen> {
                               theater.name.endsWith('Theater')
                                   ? theater.name
                                   : '${theater.name} Theater',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
-                                fontSize: 18,
-                              ),
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textPrimary,
+                                    fontSize: 18,
+                                  ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.green.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(AppRadius.sm),
-                              border: Border.all(color: Colors.green.withValues(alpha: 0.4)),
+                              border: Border.all(
+                                color: Colors.green.withValues(alpha: 0.4),
+                              ),
                             ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.circle, size: 7, color: Colors.green),
+                                Icon(
+                                  Icons.circle,
+                                  size: 7,
+                                  color: Colors.green,
+                                ),
                                 SizedBox(width: 4),
                                 Text(
                                   'OPEN',
@@ -440,10 +490,11 @@ class _TheatersScreenState extends State<TheatersScreen> {
                           Expanded(
                             child: Text(
                               'Los Angeles, CA • Central Cinema Complex',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.textSecondary,
-                                fontSize: 12,
-                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12,
+                                  ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -461,7 +512,10 @@ class _TheatersScreenState extends State<TheatersScreen> {
 
           // ── Features & Screens Row ──
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -487,7 +541,10 @@ class _TheatersScreenState extends State<TheatersScreen> {
                   children: screens.map((screen) {
                     final price = prices?[screen];
                     return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.background,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -496,7 +553,11 @@ class _TheatersScreenState extends State<TheatersScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.meeting_room_outlined, size: 13, color: AppColors.textSecondary),
+                          const Icon(
+                            Icons.meeting_room_outlined,
+                            size: 13,
+                            color: AppColors.textSecondary,
+                          ),
                           const SizedBox(width: 5),
                           Text(
                             screen,
@@ -509,9 +570,14 @@ class _TheatersScreenState extends State<TheatersScreen> {
                           if (price != null) ...[
                             const SizedBox(width: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1,
+                              ),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.15),
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.15,
+                                ),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -536,10 +602,17 @@ class _TheatersScreenState extends State<TheatersScreen> {
           // ── Movies Showing at this Theater ──
           if (movies.isNotEmpty) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: 4,
+              ),
               child: Row(
                 children: [
-                  const Icon(Icons.local_movies_outlined, size: 14, color: AppColors.primary),
+                  const Icon(
+                    Icons.local_movies_outlined,
+                    size: 14,
+                    color: AppColors.primary,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'PLAYING AT THIS THEATER',
@@ -576,7 +649,9 @@ class _TheatersScreenState extends State<TheatersScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.background,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(color: AppColors.divider.withValues(alpha: 0.6)),
+                        border: Border.all(
+                          color: AppColors.divider.withValues(alpha: 0.6),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -594,7 +669,11 @@ class _TheatersScreenState extends State<TheatersScreen> {
                                 height: 85,
                                 color: AppColors.cardBackground,
                                 child: const Center(
-                                  child: Icon(Icons.movie, size: 24, color: AppColors.textHint),
+                                  child: Icon(
+                                    Icons.movie,
+                                    size: 24,
+                                    color: AppColors.textHint,
+                                  ),
                                 ),
                               ),
                             ),

@@ -3,6 +3,7 @@ import 'package:booking/theme/app_theme.dart';
 import 'package:booking/data/mock_data.dart';
 import 'package:booking/core/utils/ist_time_utils.dart';
 import 'custom_card.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 class ShowManagementScreen extends StatefulWidget {
   const ShowManagementScreen({super.key});
@@ -32,14 +33,29 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
   String get _todayLabel {
     final now = DateTime.now();
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${months[now.month - 1]} ${now.day}';
   }
 
   // ── Show Stats Calculator ──
-  int _getBookedSeatsCount(String movie, String theater, String screen, String time) {
+  int _getBookedSeatsCount(
+    String movie,
+    String theater,
+    String screen,
+    String time,
+  ) {
     int count = 0;
     final targetMovie = movie.trim().toLowerCase();
     final targetTheater = theater.trim().toLowerCase();
@@ -58,7 +74,12 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
     return count;
   }
 
-  double _getShowRevenue(String movie, String theater, String screen, String time) {
+  double _getShowRevenue(
+    String movie,
+    String theater,
+    String screen,
+    String time,
+  ) {
     double total = 0;
     final targetMovie = movie.trim().toLowerCase();
     final targetTheater = theater.trim().toLowerCase();
@@ -78,12 +99,19 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
   }
 
   // ── Action: Cancel Show ──
-  Future<void> _cancelShow(String movie, String theater, String screen, String time) async {
+  Future<void> _cancelShow(
+    String movie,
+    String theater,
+    String screen,
+    String time,
+  ) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Cancel Show'),
-        content: Text('Are you sure you want to cancel $movie at $time on $screen ($theater) for $_selectedDate?'),
+        content: Text(
+          'Are you sure you want to cancel $movie at $time on $screen ($theater) for $_selectedDate?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -92,7 +120,10 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.errorRed),
-            child: const Text('Cancel Show', style: TextStyle(color: Colors.white)),
+            child: const Text(
+              'Cancel Show',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -112,7 +143,17 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
         }
       }
     });
-    await MockData.saveAll();
+    try {
+      await SupabaseCatalogService.instance.saveTheaterSchedules(theater);
+    } catch (error, stackTrace) {
+      debugPrint('Admin schedule sync failed: $error\n$stackTrace');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Schedule could not be synchronized: $error')),
+        );
+      }
+      return;
+    }
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -125,7 +166,12 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
   }
 
   // ── Action: Edit Show ──
-  Future<void> _showEditShowDialog(String currentMovie, String theater, String screen, String currentTime) async {
+  Future<void> _showEditShowDialog(
+    String currentMovie,
+    String theater,
+    String screen,
+    String currentTime,
+  ) async {
     final movieTitles = MockData.allMovies.map((m) => m.title).toList();
     String selectedMovie = movieTitles.contains(currentMovie)
         ? currentMovie
@@ -141,14 +187,26 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Location: $theater — $screen ($_selectedDate)', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.textSecondary)),
+              Text(
+                'Location: $theater — $screen ($_selectedDate)',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
               const SizedBox(height: 12),
               if (movieTitles.isNotEmpty)
                 DropdownButtonFormField<String>(
-                  initialValue: movieTitles.contains(selectedMovie) ? selectedMovie : movieTitles.first,
+                  initialValue: movieTitles.contains(selectedMovie)
+                      ? selectedMovie
+                      : movieTitles.first,
                   decoration: const InputDecoration(labelText: 'Movie'),
                   items: movieTitles
-                      .map((title) => DropdownMenuItem(value: title, child: Text(title)))
+                      .map(
+                        (title) =>
+                            DropdownMenuItem(value: title, child: Text(title)),
+                      )
                       .toList(),
                   onChanged: (val) {
                     if (val != null) setDialogState(() => selectedMovie = val);
@@ -157,7 +215,9 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: timeCtrl,
-                decoration: const InputDecoration(labelText: 'Showtime (e.g. 07:30 PM)'),
+                decoration: const InputDecoration(
+                  labelText: 'Showtime (e.g. 07:30 PM)',
+                ),
               ),
             ],
           ),
@@ -172,7 +232,8 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                 if (newTime.isEmpty) return;
 
                 // Remove old show entry
-                final dateMap = MockData.movieSchedules[currentMovie]?[_selectedDate];
+                final dateMap =
+                    MockData.movieSchedules[currentMovie]?[_selectedDate];
                 if (dateMap != null) {
                   final times = dateMap[theater]?[screen];
                   if (times != null) {
@@ -182,19 +243,31 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
 
                 // Add new show entry
                 MockData.movieSchedules.putIfAbsent(selectedMovie, () => {});
-                MockData.movieSchedules[selectedMovie]!.putIfAbsent(_selectedDate, () => {});
-                MockData.movieSchedules[selectedMovie]![_selectedDate]!.putIfAbsent(theater, () => {});
-                MockData.movieSchedules[selectedMovie]![_selectedDate]![theater]!.putIfAbsent(screen, () => []);
+                MockData.movieSchedules[selectedMovie]!.putIfAbsent(
+                  _selectedDate,
+                  () => {},
+                );
+                MockData.movieSchedules[selectedMovie]![_selectedDate]!
+                    .putIfAbsent(theater, () => {});
+                MockData
+                    .movieSchedules[selectedMovie]![_selectedDate]![theater]!
+                    .putIfAbsent(screen, () => []);
 
-                if (!MockData.movieSchedules[selectedMovie]![_selectedDate]![theater]![screen]!.contains(newTime)) {
-                  MockData.movieSchedules[selectedMovie]![_selectedDate]![theater]![screen]!.add(newTime);
+                if (!MockData
+                    .movieSchedules[selectedMovie]![_selectedDate]![theater]![screen]!
+                    .contains(newTime)) {
+                  MockData
+                      .movieSchedules[selectedMovie]![_selectedDate]![theater]![screen]!
+                      .add(newTime);
                 }
 
-                await MockData.saveAll();
+                if (!await _syncSchedule(theater)) return;
                 setState(() {});
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryRed),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primaryRed,
+              ),
               child: const Text('Save Changes'),
             ),
           ],
@@ -204,7 +277,12 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
   }
 
   // ── Action: Show Stats & Analytics ──
-  void _showStatsDialog(String movie, String theater, String screen, String time) {
+  void _showStatsDialog(
+    String movie,
+    String theater,
+    String screen,
+    String time,
+  ) {
     final bookedSeats = _getBookedSeatsCount(movie, theater, screen, time);
     final revenue = _getShowRevenue(movie, theater, screen, time);
     const totalCapacity = 160; // 10 rows x 16 seats
@@ -224,15 +302,40 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(movie, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.textPrimary)),
-            Text('$theater • $screen • $time ($_selectedDate)', style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+            Text(
+              movie,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            Text(
+              '$theater • $screen • $time ($_selectedDate)',
+              style: const TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 13,
+              ),
+            ),
             const Divider(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildStatItem('Booked Seats', '$bookedSeats / $totalCapacity', Icons.event_seat_outlined),
-                _buildStatItem('Occupancy', '$occupancyPct%', Icons.pie_chart_outline),
-                _buildStatItem('Revenue', '₹${revenue.toStringAsFixed(2)}', Icons.account_balance_wallet_outlined),
+                _buildStatItem(
+                  'Booked Seats',
+                  '$bookedSeats / $totalCapacity',
+                  Icons.event_seat_outlined,
+                ),
+                _buildStatItem(
+                  'Occupancy',
+                  '$occupancyPct%',
+                  Icons.pie_chart_outline,
+                ),
+                _buildStatItem(
+                  'Revenue',
+                  '₹${revenue.toStringAsFixed(2)}',
+                  Icons.account_balance_wallet_outlined,
+                ),
               ],
             ),
           ],
@@ -252,8 +355,18 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
       children: [
         Icon(icon, size: 20, color: AppTheme.primaryRed),
         const SizedBox(height: 4),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppTheme.textPrimary)),
-        Text(label, style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+        Text(
+          value,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+            color: AppTheme.textPrimary,
+          ),
+        ),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+        ),
       ],
     );
   }
@@ -288,21 +401,29 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
-                  initialValue: dateOptions.contains(selectedDateForShow) ? selectedDateForShow : dateOptions.first,
+                  initialValue: dateOptions.contains(selectedDateForShow)
+                      ? selectedDateForShow
+                      : dateOptions.first,
                   decoration: const InputDecoration(labelText: 'Date'),
                   items: dateOptions
                       .map((d) => DropdownMenuItem(value: d, child: Text(d)))
                       .toList(),
                   onChanged: (val) {
-                    if (val != null) setDialogState(() => selectedDateForShow = val);
+                    if (val != null)
+                      setDialogState(() => selectedDateForShow = val);
                   },
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  initialValue: movieTitles.contains(selectedMovie) ? selectedMovie : movieTitles.first,
+                  initialValue: movieTitles.contains(selectedMovie)
+                      ? selectedMovie
+                      : movieTitles.first,
                   decoration: const InputDecoration(labelText: 'Select Movie'),
                   items: movieTitles
-                      .map((title) => DropdownMenuItem(value: title, child: Text(title)))
+                      .map(
+                        (title) =>
+                            DropdownMenuItem(value: title, child: Text(title)),
+                      )
                       .toList(),
                   onChanged: (val) {
                     if (val != null) setDialogState(() => selectedMovie = val);
@@ -310,23 +431,36 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  initialValue: const ['Kairali', 'Nila'].contains(selectedTheater) ? selectedTheater : 'Kairali',
+                  initialValue:
+                      const ['Kairali', 'Nila'].contains(selectedTheater)
+                      ? selectedTheater
+                      : 'Kairali',
                   decoration: const InputDecoration(labelText: 'Theater'),
                   items: const [
                     DropdownMenuItem(value: 'Kairali', child: Text('Kairali')),
                     DropdownMenuItem(value: 'Nila', child: Text('Nila')),
                   ],
                   onChanged: (val) {
-                    if (val != null) setDialogState(() => selectedTheater = val);
+                    if (val != null)
+                      setDialogState(() => selectedTheater = val);
                   },
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  initialValue: const ['Screen 01', 'Screen 02'].contains(selectedScreen) ? selectedScreen : 'Screen 01',
+                  initialValue:
+                      const ['Screen 01', 'Screen 02'].contains(selectedScreen)
+                      ? selectedScreen
+                      : 'Screen 01',
                   decoration: const InputDecoration(labelText: 'Screen'),
                   items: const [
-                    DropdownMenuItem(value: 'Screen 01', child: Text('Screen 01')),
-                    DropdownMenuItem(value: 'Screen 02', child: Text('Screen 02')),
+                    DropdownMenuItem(
+                      value: 'Screen 01',
+                      child: Text('Screen 01'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Screen 02',
+                      child: Text('Screen 02'),
+                    ),
                   ],
                   onChanged: (val) {
                     if (val != null) setDialogState(() => selectedScreen = val);
@@ -335,7 +469,9 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: timeCtrl,
-                  decoration: const InputDecoration(labelText: 'Showtime (e.g. 07:30 PM)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Showtime (e.g. 07:30 PM)',
+                  ),
                 ),
               ],
             ),
@@ -351,27 +487,54 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                 if (time.isEmpty) return;
 
                 MockData.movieSchedules.putIfAbsent(selectedMovie, () => {});
-                MockData.movieSchedules[selectedMovie]!.putIfAbsent(selectedDateForShow, () => {});
-                MockData.movieSchedules[selectedMovie]![selectedDateForShow]!.putIfAbsent(selectedTheater, () => {});
-                MockData.movieSchedules[selectedMovie]![selectedDateForShow]![selectedTheater]!.putIfAbsent(selectedScreen, () => []);
+                MockData.movieSchedules[selectedMovie]!.putIfAbsent(
+                  selectedDateForShow,
+                  () => {},
+                );
+                MockData.movieSchedules[selectedMovie]![selectedDateForShow]!
+                    .putIfAbsent(selectedTheater, () => {});
+                MockData
+                    .movieSchedules[selectedMovie]![selectedDateForShow]![selectedTheater]!
+                    .putIfAbsent(selectedScreen, () => []);
 
-                if (!MockData.movieSchedules[selectedMovie]![selectedDateForShow]![selectedTheater]![selectedScreen]!.contains(time)) {
-                  MockData.movieSchedules[selectedMovie]![selectedDateForShow]![selectedTheater]![selectedScreen]!.add(time);
+                if (!MockData
+                    .movieSchedules[selectedMovie]![selectedDateForShow]![selectedTheater]![selectedScreen]!
+                    .contains(time)) {
+                  MockData
+                      .movieSchedules[selectedMovie]![selectedDateForShow]![selectedTheater]![selectedScreen]!
+                      .add(time);
                 }
 
-                await MockData.saveAll();
+                if (!await _syncSchedule(selectedTheater)) return;
                 setState(() {
                   _selectedDate = selectedDateForShow;
                 });
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryRed),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primaryRed,
+              ),
               child: const Text('Add Show'),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Future<bool> _syncSchedule(String theater) async {
+    try {
+      await SupabaseCatalogService.instance.saveTheaterSchedules(theater);
+      return true;
+    } catch (error, stackTrace) {
+      debugPrint('Admin schedule sync failed: $error\n$stackTrace');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Schedule could not be synchronized: $error')),
+        );
+      }
+      return false;
+    }
   }
 
   @override
@@ -385,7 +548,9 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
         if (dateEntry == null) return;
         dateEntry.forEach((theater, screens) {
           if (theater.isEmpty) return;
-          if (_selectedTheaterFilter != 'All Theaters' && theater != _selectedTheaterFilter) return;
+          if (_selectedTheaterFilter != 'All Theaters' &&
+              theater != _selectedTheaterFilter)
+            return;
 
           theaterShows.putIfAbsent(theater, () => {});
           screens.forEach((screen, times) {
@@ -393,7 +558,10 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
             theaterShows[theater]!.putIfAbsent(screen, () => []);
             for (final t in times) {
               if (t.isNotEmpty) {
-                theaterShows[theater]![screen]!.add({'movie': movie, 'time': t});
+                theaterShows[theater]![screen]!.add({
+                  'movie': movie,
+                  'time': t,
+                });
               }
             }
           });
@@ -419,7 +587,8 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                   children: [
                     Text(
                       'Daily Show Schedule',
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: AppTheme.textPrimary,
                           ),
@@ -428,9 +597,9 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                     Text(
                       'Manage daily movie showtimes, screen assignments, and scheduling.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppTheme.textSecondary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: AppTheme.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -444,11 +613,18 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                   DropdownButton<String>(
                     value: _selectedTheaterFilter,
                     onChanged: (val) {
-                      if (val != null) setState(() => _selectedTheaterFilter = val);
+                      if (val != null)
+                        setState(() => _selectedTheaterFilter = val);
                     },
                     items: const [
-                      DropdownMenuItem(value: 'All Theaters', child: Text('All Theaters')),
-                      DropdownMenuItem(value: 'Kairali', child: Text('Kairali')),
+                      DropdownMenuItem(
+                        value: 'All Theaters',
+                        child: Text('All Theaters'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Kairali',
+                        child: Text('Kairali'),
+                      ),
                       DropdownMenuItem(value: 'Nila', child: Text('Nila')),
                     ],
                   ),
@@ -456,7 +632,9 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                     onPressed: _showAddShowDialog,
                     icon: const Icon(Icons.add, size: 18),
                     label: const Text('Add Show'),
-                    style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primaryRed),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.primaryRed,
+                    ),
                   ),
                 ],
               ),
@@ -471,7 +649,13 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                const Text('Select Date: ', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+                const Text(
+                  'Select Date: ',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
                 ...datesList.map((date) {
                   final isSelected = date == _selectedDate;
                   return ChoiceChip(
@@ -481,7 +665,9 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                     backgroundColor: Colors.white,
                     labelStyle: TextStyle(
                       color: isSelected ? Colors.white : Colors.black,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                     onSelected: (selected) {
                       if (selected) setState(() => _selectedDate = date);
@@ -533,14 +719,29 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                                   final show = entry.value;
                                   final movie = show['movie']!;
                                   final time = show['time']!;
-                                  final bookedSeats = _getBookedSeatsCount(movie, theater, screen, time);
-                                  final revenue = _getShowRevenue(movie, theater, screen, time);
-                                  final occupancy = (bookedSeats / 160.0).clamp(0.0, 1.0);
+                                  final bookedSeats = _getBookedSeatsCount(
+                                    movie,
+                                    theater,
+                                    screen,
+                                    time,
+                                  );
+                                  final revenue = _getShowRevenue(
+                                    movie,
+                                    theater,
+                                    screen,
+                                    time,
+                                  );
+                                  final occupancy = (bookedSeats / 160.0).clamp(
+                                    0.0,
+                                    1.0,
+                                  );
 
                                   return Column(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
-                                      if (entry.key > 0) const SizedBox(height: 16),
+                                      if (entry.key > 0)
+                                        const SizedBox(height: 16),
                                       _buildShowCard(
                                         context,
                                         movie,
@@ -550,9 +751,24 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                                         '$bookedSeats Seats Booked',
                                         '₹${revenue.toStringAsFixed(0)}',
                                         occupancy,
-                                        onEdit: () => _showEditShowDialog(movie, theater, screen, time),
-                                        onStats: () => _showStatsDialog(movie, theater, screen, time),
-                                        onCancel: () => _cancelShow(movie, theater, screen, time),
+                                        onEdit: () => _showEditShowDialog(
+                                          movie,
+                                          theater,
+                                          screen,
+                                          time,
+                                        ),
+                                        onStats: () => _showStatsDialog(
+                                          movie,
+                                          theater,
+                                          screen,
+                                          time,
+                                        ),
+                                        onCancel: () => _cancelShow(
+                                          movie,
+                                          theater,
+                                          screen,
+                                          time,
+                                        ),
                                       ),
                                     ],
                                   );
@@ -572,7 +788,14 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
     );
   }
 
-  Widget _buildScreenColumn(BuildContext context, String title, String badgeText, Color badgeBg, Color badgeTextCol, List<Widget> children) {
+  Widget _buildScreenColumn(
+    BuildContext context,
+    String title,
+    String badgeText,
+    Color badgeBg,
+    Color badgeTextCol,
+    List<Widget> children,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -608,7 +831,7 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-              )
+              ),
             ],
           ),
         ),
@@ -645,7 +868,10 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: AppTheme.errorRedBg,
                         borderRadius: BorderRadius.circular(6),
@@ -653,13 +879,17 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                       child: Text(
                         time,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppTheme.darkRed,
-                              fontWeight: FontWeight.bold,
-                            ),
+                          color: AppTheme.darkRed,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     PopupMenuButton<String>(
-                      icon: const Icon(Icons.more_vert, size: 18, color: AppTheme.textPrimary),
+                      icon: const Icon(
+                        Icons.more_vert,
+                        size: 18,
+                        color: AppTheme.textPrimary,
+                      ),
                       onSelected: (val) {
                         if (val == 'edit') {
                           onEdit?.call();
@@ -674,7 +904,11 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                           value: 'edit',
                           child: Row(
                             children: [
-                              Icon(Icons.edit_outlined, size: 16, color: AppTheme.textPrimary),
+                              Icon(
+                                Icons.edit_outlined,
+                                size: 16,
+                                color: AppTheme.textPrimary,
+                              ),
                               SizedBox(width: 8),
                               Text('Edit Show'),
                             ],
@@ -684,7 +918,11 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                           value: 'stats',
                           child: Row(
                             children: [
-                              Icon(Icons.analytics_outlined, size: 16, color: AppTheme.primaryRed),
+                              Icon(
+                                Icons.analytics_outlined,
+                                size: 16,
+                                color: AppTheme.primaryRed,
+                              ),
                               SizedBox(width: 8),
                               Text('Show Analytics'),
                             ],
@@ -694,9 +932,16 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                           value: 'cancel',
                           child: Row(
                             children: [
-                              Icon(Icons.cancel_outlined, size: 16, color: AppTheme.errorRed),
+                              Icon(
+                                Icons.cancel_outlined,
+                                size: 16,
+                                color: AppTheme.errorRed,
+                              ),
                               SizedBox(width: 8),
-                              Text('Cancel Show', style: TextStyle(color: AppTheme.errorRed)),
+                              Text(
+                                'Cancel Show',
+                                style: TextStyle(color: AppTheme.errorRed),
+                              ),
                             ],
                           ),
                         ),
@@ -708,9 +953,9 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                 Text(
                   title,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
-                      ),
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -719,16 +964,16 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                     Text(
                       seatsInfo,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppTheme.textSecondary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: AppTheme.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     Text(
                       revenueInfo,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: AppTheme.darkRed,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        color: AppTheme.darkRed,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -766,8 +1011,15 @@ class _ShowManagementScreenState extends State<ShowManagementScreen> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: onCancel,
-                    icon: const Icon(Icons.cancel_outlined, size: 14, color: AppTheme.errorRed),
-                    label: const Text('Cancel', style: TextStyle(fontSize: 12, color: AppTheme.errorRed)),
+                    icon: const Icon(
+                      Icons.cancel_outlined,
+                      size: 14,
+                      color: AppTheme.errorRed,
+                    ),
+                    label: const Text(
+                      'Cancel',
+                      style: TextStyle(fontSize: 12, color: AppTheme.errorRed),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.errorRedBg,
                       elevation: 0,

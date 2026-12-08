@@ -10,6 +10,7 @@ import 'package:booking/data/mock_data.dart';
 import 'package:booking/models/movie_model.dart';
 import 'package:booking/widgets/rating_badge.dart';
 import 'package:booking/widgets/app_image.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 /// ============================================================
 /// Movie Detail Screen — Full movie info page with:
@@ -50,6 +51,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   @override
   void initState() {
     super.initState();
+    SupabaseCatalogService.instance.dataVersion.addListener(_refreshMovieData);
     // Generate today / tomorrow / day-after-tomorrow labels in IST.
     _availableDates = IstTimeUtils.generateAvailableDates();
     // Refresh every 60 seconds so expired shows vanish without user interaction.
@@ -57,7 +59,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
       if (!mounted) return;
       if (_selectedShowtime != null &&
           !IstTimeUtils.isShowtimeVisible(_selectedShowtime!)) {
-        if (WidgetsBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+        if (WidgetsBinding.instance.schedulerPhase ==
+            SchedulerPhase.persistentCallbacks) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
               setState(() {
@@ -78,8 +81,15 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     });
   }
 
+  void _refreshMovieData() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    SupabaseCatalogService.instance.dataVersion.removeListener(
+      _refreshMovieData,
+    );
     _refreshTimer?.cancel();
     super.dispose();
   }
@@ -176,7 +186,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
         children: [
           // ── Background image ──
           AppImage(
-            urlOrPath: widget.movie.bannerUrl.isNotEmpty ? widget.movie.bannerUrl : widget.movie.posterUrl,
+            urlOrPath: widget.movie.bannerUrl.isNotEmpty
+                ? widget.movie.bannerUrl
+                : widget.movie.posterUrl,
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) => Container(
               color: AppColors.textPrimary,
@@ -329,7 +341,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
         final trailer = widget.movie.trailerUrl.trim();
         if (trailer.isNotEmpty) {
           String formattedUrl = trailer;
-          if (!formattedUrl.startsWith('http://') && !formattedUrl.startsWith('https://')) {
+          if (!formattedUrl.startsWith('http://') &&
+              !formattedUrl.startsWith('https://')) {
             formattedUrl = 'https://$formattedUrl';
           }
           final uri = Uri.parse(formattedUrl);
@@ -348,7 +361,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
           }
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No trailer link provided for this movie.')),
+            const SnackBar(
+              content: Text('No trailer link provided for this movie.'),
+            ),
           );
         }
       },
@@ -377,7 +392,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   /// Cast & Crew section
   Widget _buildCastCrew(BuildContext context) {
     // Use per-movie cast if available, otherwise fall back to global placeholder cast
-    final castList = MockData.movieCast.containsKey(widget.movie.title) &&
+    final castList =
+        MockData.movieCast.containsKey(widget.movie.title) &&
             MockData.movieCast[widget.movie.title]!.isNotEmpty
         ? MockData.movieCast[widget.movie.title]!
         : MockData.cast;
@@ -397,9 +413,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
         if (castList.isEmpty)
           Text(
             'No cast information available.',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
           )
         else
           Wrap(
@@ -451,7 +467,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     // We only try to read schedules if a date is selected, otherwise we can default to empty.
     final Map<String, Map<String, List<String>>> theaterData;
     if (_selectedDate != null) {
-      theaterData = MockData.movieSchedules[widget.movie.title]?[_selectedDate] ?? {};
+      theaterData =
+          MockData.movieSchedules[widget.movie.title]?[_selectedDate] ?? {};
     } else {
       theaterData = {};
     }
@@ -486,23 +503,40 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 100),
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected ? AppColors.primary : AppColors.surface,
                       borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(
-                        color: isSelected ? AppColors.primary : AppColors.divider,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.divider,
                         width: isSelected ? 2 : 1,
                       ),
                       boxShadow: isSelected
-                          ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 8, offset: const Offset(0, 3))]
+                          ? [
+                              BoxShadow(
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.35,
+                                ),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3),
+                              ),
+                            ]
                           : [],
                     ),
                     child: Text(
                       date,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: isSelected ? Colors.black : AppColors.textPrimary,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected
+                            ? Colors.black
+                            : AppColors.textPrimary,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -520,7 +554,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
           Builder(
             builder: (context) {
               final validCinemas = theaterData.keys
-                  .where((cinema) => MockData.theaters.any((t) => t.name == cinema))
+                  .where(
+                    (cinema) => MockData.theaters.any((t) => t.name == cinema),
+                  )
                   .where((cinema) => widget.movie.theaters.contains(cinema))
                   .toList();
 
@@ -529,13 +565,17 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                   child: Row(
                     children: [
-                      Icon(Icons.event_busy_outlined,
-                          size: 18, color: AppColors.textSecondary),
+                      Icon(
+                        Icons.event_busy_outlined,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           'No shows scheduled for this date yet.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
                                 color: AppColors.textSecondary,
                                 fontSize: 13,
                               ),
@@ -551,7 +591,11 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                   final isSelected = _selectedCinema == cinema;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: _buildTheaterCard(context, cinema: cinema, isSelected: isSelected),
+                    child: _buildTheaterCard(
+                      context,
+                      cinema: cinema,
+                      isSelected: isSelected,
+                    ),
                   );
                 }).toList(),
               );
@@ -571,9 +615,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                   .map((entry) {
                     final activeTimes =
                         IstTimeUtils.filterActiveShowtimesForDate(
-                      entry.value,
-                      _selectedDate!,
-                    );
+                          entry.value,
+                          _selectedDate!,
+                        );
                     return MapEntry(entry.key, activeTimes);
                   })
                   .where((entry) => entry.value.isNotEmpty)
@@ -594,11 +638,11 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       Expanded(
                         child: Text(
                           'No more shows available for today at this theater.',
-                          style:
-                              Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 13,
-                                  ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: AppColors.textSecondary,
+                                fontSize: 13,
+                              ),
                         ),
                       ),
                     ],
@@ -609,8 +653,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
               return Column(
                 children: activeScreens.map((entry) {
                   return Padding(
-                    padding:
-                        const EdgeInsets.only(bottom: AppSpacing.md),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
                     child: _buildScreenCard(
                       context,
                       screenName: entry.key,
@@ -652,9 +695,14 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 100),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 14),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 14,
+        ),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.surface,
+          color: isSelected
+              ? AppColors.primary.withValues(alpha: 0.1)
+              : AppColors.surface,
           border: Border.all(
             color: isSelected ? AppColors.primary : AppColors.divider,
             width: isSelected ? 2 : 1,
@@ -686,15 +734,18 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                     cinema,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
                     ),
                   ),
-
                 ],
               ),
             ),
             Icon(
-              isSelected ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_right,
+              isSelected
+                  ? Icons.keyboard_arrow_down
+                  : Icons.keyboard_arrow_right,
               color: isSelected ? AppColors.primary : AppColors.textSecondary,
             ),
           ],
@@ -715,7 +766,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(
-          color: isScreenSelected ? AppColors.primary.withValues(alpha: 0.5) : AppColors.divider,
+          color: isScreenSelected
+              ? AppColors.primary.withValues(alpha: 0.5)
+              : AppColors.divider,
         ),
       ),
       child: Column(
@@ -724,7 +777,11 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
           // Screen label
           Row(
             children: [
-              const Icon(Icons.monitor_outlined, size: 16, color: AppColors.textSecondary),
+              const Icon(
+                Icons.monitor_outlined,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
               const SizedBox(width: 6),
               Text(
                 screenName,
@@ -741,7 +798,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: times.map((time) {
-              final isTimeSelected = _selectedScreen == screenName && _selectedShowtime == time;
+              final isTimeSelected =
+                  _selectedScreen == screenName && _selectedShowtime == time;
               return GestureDetector(
                 onTap: () {
                   setState(() {
@@ -757,34 +815,51 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       _selectedFormat = screenName.contains('IMAX')
                           ? 'IMAX'
                           : screenName.contains('Dolby')
-                              ? 'Dolby'
-                              : screenName.contains('4DX')
-                                  ? '4DX'
-                                  : screenName.contains('MX4D')
-                                      ? 'MX4D'
-                                      : '';
+                          ? 'Dolby'
+                          : screenName.contains('4DX')
+                          ? '4DX'
+                          : screenName.contains('MX4D')
+                          ? 'MX4D'
+                          : '';
                     }
                   });
                 },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 50),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: isTimeSelected ? AppColors.primary : AppColors.background,
+                    color: isTimeSelected
+                        ? AppColors.primary
+                        : AppColors.background,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                     border: Border.all(
-                      color: isTimeSelected ? AppColors.primary : AppColors.divider,
+                      color: isTimeSelected
+                          ? AppColors.primary
+                          : AppColors.divider,
                       width: isTimeSelected ? 2 : 1,
                     ),
                     boxShadow: isTimeSelected
-                        ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 6, offset: const Offset(0, 2))]
+                        ? [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.3),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
                         : [],
                   ),
                   child: Text(
                     time,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: isTimeSelected ? Colors.black : AppColors.textPrimary,
-                      fontWeight: isTimeSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isTimeSelected
+                          ? Colors.black
+                          : AppColors.textPrimary,
+                      fontWeight: isTimeSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       fontSize: 12,
                     ),
                   ),
@@ -836,7 +911,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   /// ── User Reviews for this selected movie ──
   Widget _buildMovieReviewsSection(BuildContext context) {
     final movieReviews = MockData.reviews.where((r) {
-      return r.movieTitle.trim().toLowerCase() == widget.movie.title.trim().toLowerCase();
+      return r.movieTitle.trim().toLowerCase() ==
+          widget.movie.title.trim().toLowerCase();
     }).toList();
 
     return Column(
@@ -848,9 +924,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
             Text(
               'User Reviews (${movieReviews.length})',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                  ),
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+              ),
             ),
             Row(
               children: [
@@ -859,10 +935,10 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                 Text(
                   '${MockData.getAverageRating(widget.movie)} / 5',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                        fontSize: 13,
-                      ),
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -882,21 +958,25 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
             ),
             child: Column(
               children: [
-                const Icon(Icons.rate_review_outlined, size: 36, color: AppColors.textHint),
+                const Icon(
+                  Icons.rate_review_outlined,
+                  size: 36,
+                  color: AppColors.textHint,
+                ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   'No reviews for "${widget.movie.title}" yet.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Be the first to share your experience!',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textHint,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: AppColors.textHint),
                 ),
               ],
             ),
@@ -936,7 +1016,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                             children: [
                               Text(
                                 review.userName,
-                                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(
                                       fontWeight: FontWeight.bold,
                                       color: AppColors.textPrimary,
                                       fontSize: 13,
@@ -946,7 +1027,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                 children: List.generate(
                                   5,
                                   (index) => Icon(
-                                    index < review.rating ? Icons.star : Icons.star_border,
+                                    index < review.rating
+                                        ? Icons.star
+                                        : Icons.star_border,
                                     color: const Color(0xFFFFD600),
                                     size: 14,
                                   ),
@@ -957,7 +1040,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                         ),
                         Text(
                           review.timeAgo,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
                                 color: AppColors.textSecondary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
@@ -969,11 +1053,11 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                     Text(
                       '"${review.comment}"',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontStyle: FontStyle.italic,
-                            color: AppColors.textPrimary,
-                            height: 1.4,
-                            fontSize: 13,
-                          ),
+                        fontStyle: FontStyle.italic,
+                        color: AppColors.textPrimary,
+                        height: 1.4,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -1050,7 +1134,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                   elevation: 0,
                 ),
                 child: Text(
-                  _selectedShowtime != null ? 'Select Seats' : 'Pick a Date & Time',
+                  _selectedShowtime != null
+                      ? 'Select Seats'
+                      : 'Pick a Date & Time',
                 ),
               ),
             ),

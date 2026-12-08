@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:booking/services/auth_service.dart';
 import 'package:booking/screens/admin/admin_dashboard.dart';
 import 'package:booking/screens/admin/admin_web_login_screen.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 // ============================================================
 // Admin Auth Gate — Entry widget for the Admin web app.
@@ -37,7 +38,22 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
   @override
   void initState() {
     super.initState();
+    SupabaseCatalogService.instance.dataVersion.addListener(
+      _onMovieDataChanged,
+    );
     _checkAuth();
+  }
+
+  void _onMovieDataChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    SupabaseCatalogService.instance.dataVersion.removeListener(
+      _onMovieDataChanged,
+    );
+    super.dispose();
   }
 
   /// Checks the current Firebase session and Firestore profile.
@@ -57,6 +73,12 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
       if (!mounted) return;
 
       if (profile.role == UserRole.admin && profile.isActive) {
+        try {
+          await SupabaseCatalogService.instance.loadForProfile(profile);
+        } catch (error, stackTrace) {
+          debugPrint('Admin movie catalog load failed: $error\n$stackTrace');
+        }
+        if (!mounted) return;
         setState(() => _state = _AuthGateState.dashboard);
       } else {
         // Non-admin or inactive account — sign out and deny.
@@ -64,15 +86,15 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
         setState(() => _state = _AuthGateState.denied);
       }
     } catch (e, stackTrace) {
-  debugPrint('ADMIN AUTH GATE ERROR: $e');
-  debugPrintStack(stackTrace: stackTrace);
+      debugPrint('ADMIN AUTH GATE ERROR: $e');
+      debugPrintStack(stackTrace: stackTrace);
 
-  await FirebaseAuth.instance.signOut();
+      await FirebaseAuth.instance.signOut();
 
-  if (mounted) {
-    setState(() => _state = _AuthGateState.login);
-  }
-}
+      if (mounted) {
+        setState(() => _state = _AuthGateState.login);
+      }
+    }
   }
 
   /// Called by AdminDashboard.onLogout (via _AdminHeader back/logout button).
@@ -86,9 +108,9 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
   @override
   Widget build(BuildContext context) {
     return switch (_state) {
-      _AuthGateState.loading   => const _LoadingScreen(),
-      _AuthGateState.login     => AdminWebLoginScreen(onLoginSuccess: _checkAuth),
-      _AuthGateState.denied    => _AccessDeniedScreen(onRetry: _checkAuth),
+      _AuthGateState.loading => const _LoadingScreen(),
+      _AuthGateState.login => AdminWebLoginScreen(onLoginSuccess: _checkAuth),
+      _AuthGateState.denied => _AccessDeniedScreen(onRetry: _checkAuth),
       _AuthGateState.dashboard => AdminDashboard(onLogout: _handleLogout),
     };
   }
@@ -134,7 +156,11 @@ class _AccessDeniedScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.lock_outline, color: Color(0xFFD32F2F), size: 64),
+              const Icon(
+                Icons.lock_outline,
+                color: Color(0xFFD32F2F),
+                size: 64,
+              ),
               const SizedBox(height: 24),
               const Text(
                 'Access Denied',

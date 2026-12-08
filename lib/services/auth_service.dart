@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:booking/services/supabase_auth_bridge.dart';
 
 // ============================================================
 // Auth Service — Firebase Authentication + Firestore profile
@@ -490,6 +491,10 @@ class AuthService with WidgetsBindingObserver {
       throw const InvalidProfileException();
     }
     const isActive = true;
+
+    // Supabase uses the separate Firebase `role=authenticated` claim for its
+    // Postgres API role. This does not change or grant Movix Admin/Owner roles.
+    await SupabaseAuthBridge.instance.ensureAccessClaims();
 
     // Role requirements differ intentionally: Admin does not need Owner or
     // regular-user profile fields; Owner needs an assigned theater matching

@@ -1,0 +1,34 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function activeProfile() {
+      return signedIn()
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.isActive == true;
+    }
+
+    function isAdmin() {
+      return activeProfile()
+        && request.auth.token.movixRole == 'admin';
+    }
+
+    function isAssignedOwner(theaterId) {
+      return activeProfile()
+        && theaterId in ['Kairali', 'Nila']
+        && request.auth.token.movixRole == 'owner'
+        && request.auth.token.theaterId == theaterId;
+    }
+
+    match /movie-posters/{theaterId}/{movieId}/{fileName} {
+      allow read: if activeProfile();
+      allow create, update: if (isAdmin() || isAssignedOwner(theaterId))
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isAdmin() || isAssignedOwner(theaterId);
+    }
+  }
+}

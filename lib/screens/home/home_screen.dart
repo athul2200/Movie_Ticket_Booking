@@ -8,6 +8,8 @@ import 'package:booking/widgets/category_chips.dart';
 import 'package:booking/widgets/movie_card.dart';
 import 'package:booking/widgets/app_image.dart';
 import 'package:booking/screens/upcoming/upcoming_screen.dart';
+import 'package:booking/services/auth_service.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 /// ============================================================
 /// Home Screen — Main landing screen with:
@@ -32,7 +34,32 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    SupabaseCatalogService.instance.dataVersion.addListener(
+      _onMovieDataChanged,
+    );
     _updateDisplayedMovies();
+    final profile = AuthService.instance.cachedProfile;
+    if (profile != null) {
+      SupabaseCatalogService.instance.loadForProfile(profile).catchError((
+        Object error,
+        StackTrace stackTrace,
+      ) {
+        debugPrint('User movie catalog load failed: $error\n$stackTrace');
+      });
+    }
+  }
+
+  void _onMovieDataChanged() {
+    if (!mounted) return;
+    setState(_updateDisplayedMovies);
+  }
+
+  @override
+  void dispose() {
+    SupabaseCatalogService.instance.dataVersion.removeListener(
+      _onMovieDataChanged,
+    );
+    super.dispose();
   }
 
   void _updateDisplayedMovies() {
@@ -42,28 +69,40 @@ class _HomeScreenState extends State<HomeScreen> {
     _displayedMovies = selectedCategory == 'All Movies'
         ? uniqueMovies
         : uniqueMovies
-            .where((m) => m.genres.any((g) => g.trim() == selectedCategory.trim()))
-            .toList();
+              .where(
+                (m) => m.genres.any((g) => g.trim() == selectedCategory.trim()),
+              )
+              .toList();
   }
 
   @override
   Widget build(BuildContext context) {
     _updateDisplayedMovies();
     final scheduledMovies = MockData.activeScheduledMovies;
-    final activeScheduledTitles = scheduledMovies.map((m) => m.title.trim().toLowerCase()).toSet();
-    
+    final activeScheduledTitles = scheduledMovies
+        .map((m) => m.title.trim().toLowerCase())
+        .toSet();
+
     // Cross-reference featuredMovies with latest allMovies data to enforce isActive & scheduled filters
     final scheduledFeatured = MockData.featuredMovies
         .map((m) {
           return MockData.allMovies.firstWhere(
-            (am) => am.id == m.id || am.title.trim().toLowerCase() == m.title.trim().toLowerCase(),
+            (am) =>
+                am.id == m.id ||
+                am.title.trim().toLowerCase() == m.title.trim().toLowerCase(),
             orElse: () => m,
           );
         })
-        .where((m) => m.isActive && activeScheduledTitles.contains(m.title.trim().toLowerCase()))
+        .where(
+          (m) =>
+              m.isActive &&
+              activeScheduledTitles.contains(m.title.trim().toLowerCase()),
+        )
         .toList();
 
-    final featuredRaw = scheduledFeatured.isNotEmpty ? scheduledFeatured : scheduledMovies;
+    final featuredRaw = scheduledFeatured.isNotEmpty
+        ? scheduledFeatured
+        : scheduledMovies;
     final featured = MockData.deduplicateMovies(featuredRaw);
 
     // Active unscheduled movies for the Upcoming Movies section
@@ -146,7 +185,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: AppSpacing.md),
                         Text(
                           'No movies available',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
                                 color: AppColors.textPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -154,9 +194,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           'Check back later for new releases and showtimes.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.textSecondary),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -226,7 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(width: AppSpacing.md),
-          
+
           // ── Location ──
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -279,16 +318,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Upcoming Movies Section represented as a sleek Card
-  Widget _buildUpcomingMoviesCard(BuildContext context, List<MovieModel> movies) {
+  Widget _buildUpcomingMoviesCard(
+    BuildContext context,
+    List<MovieModel> movies,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: GestureDetector(
         onTap: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const UpcomingScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const UpcomingScreen()),
           );
         },
         child: Container(
@@ -350,7 +390,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Text(
                               'Upcoming Movies',
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.textPrimary,
                                     fontSize: 16,
@@ -358,17 +399,27 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(AppRadius.full),
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.15,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.full,
+                                ),
                                 border: Border.all(
-                                  color: AppColors.primary.withValues(alpha: 0.3),
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.3,
+                                  ),
                                 ),
                               ),
                               child: Text(
                                 '${movies.length}',
-                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(
                                       color: AppColors.primary,
                                       fontWeight: FontWeight.w700,
                                       fontSize: 11,
@@ -382,7 +433,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           movies.isNotEmpty
                               ? '${movies.length} ${movies.length == 1 ? "movie" : "movies"} coming soon to theaters'
                               : 'Explore releases coming soon to theaters',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
                                 color: AppColors.textSecondary,
                                 fontSize: 12,
                               ),

@@ -7,6 +7,7 @@ import 'package:booking/screens/owner/widgets/admin_app_bar.dart';
 import 'package:booking/screens/seat_selection/seat_selection_screen.dart';
 import 'package:booking/services/seat_reservation_service.dart';
 import 'package:booking/widgets/app_image.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 /// Detailed view for a single cinema screen in the Owner module.
 ///
@@ -38,6 +39,9 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
   @override
   void initState() {
     super.initState();
+    SupabaseCatalogService.instance.dataVersion.addListener(
+      _onMovieDataChanged,
+    );
     // Use a fixed showtime key for the overview (we show aggregate status)
     _screenKey = SeatReservationService.screenKey(
       cinema: widget.theaterName,
@@ -47,9 +51,11 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
     );
 
     _permanentlyBooked = MockData.bookings
-        .where((b) =>
-            b.cinema == widget.theaterName ||
-            b.cinema.startsWith('${widget.theaterName} •'))
+        .where(
+          (b) =>
+              b.cinema == widget.theaterName ||
+              b.cinema.startsWith('${widget.theaterName} •'),
+        )
         .expand((b) => b.seats)
         .toSet();
 
@@ -58,8 +64,23 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
     );
   }
 
+  void _onMovieDataChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    SupabaseCatalogService.instance.dataVersion.removeListener(
+      _onMovieDataChanged,
+    );
+    super.dispose();
+  }
+
   List<ScheduledMovieInfo> get _scheduledMovies =>
-      MockData.getScheduledMoviesForScreen(widget.theaterName, widget.screenName);
+      MockData.getScheduledMoviesForScreen(
+        widget.theaterName,
+        widget.screenName,
+      );
 
   List<SeatRow> get _rows =>
       MockData.getLayout(widget.theaterName, widget.screenName);
@@ -72,18 +93,17 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final reservedSeats =
-        SeatReservationService.instance.reservedSeats(_screenKey);
+    final reservedSeats = SeatReservationService.instance.reservedSeats(
+      _screenKey,
+    );
     final bookedCount = reservedSeats.length + _permanentlyBooked.length;
-    final bookedPercent =
-        _totalCapacity > 0 ? (bookedCount / _totalCapacity).clamp(0.0, 1.0) : 0.0;
+    final bookedPercent = _totalCapacity > 0
+        ? (bookedCount / _totalCapacity).clamp(0.0, 1.0)
+        : 0.0;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AdminAppBar(
-        title: widget.theaterName,
-        showBackButton: true,
-      ),
+      appBar: AdminAppBar(title: widget.theaterName, showBackButton: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
@@ -110,10 +130,18 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
             Row(
               children: [
                 if (_scheduledMovies.isNotEmpty) ...[
-                  _buildBadge('LIVE NOW', AppColors.primary, AppColors.textOnYellow),
+                  _buildBadge(
+                    'LIVE NOW',
+                    AppColors.primary,
+                    AppColors.textOnYellow,
+                  ),
                   const SizedBox(width: AppSpacing.sm),
                 ] else
-                  _buildBadge('NO SHOWS', AppColors.divider, AppColors.textSecondary),
+                  _buildBadge(
+                    'NO SHOWS',
+                    AppColors.divider,
+                    AppColors.textSecondary,
+                  ),
                 _buildBadge('2D', AppColors.divider, AppColors.textSecondary),
               ],
             ),
@@ -180,10 +208,12 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                 ),
               )
             else
-              ..._scheduledMovies.map((info) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: _buildMovieCard(context, info),
-                  )),
+              ..._scheduledMovies.map(
+                (info) => Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: _buildMovieCard(context, info),
+                ),
+              ),
             const SizedBox(height: AppSpacing.xl),
 
             // ── Revenue Card ──
@@ -224,12 +254,12 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         '\$2,450.00',
-                        style:
-                            Theme.of(context).textTheme.headlineLarge?.copyWith(
-                                  color: AppColors.textBlack,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 32,
-                                ),
+                        style: Theme.of(context).textTheme.headlineLarge
+                            ?.copyWith(
+                              color: AppColors.textBlack,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 32,
+                            ),
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       Row(
@@ -237,19 +267,16 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                         children: [
                           Text(
                             'Quota Progress',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
+                            style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
-                                  color: AppColors.textBlack
-                                      .withValues(alpha: 0.8),
+                                  color: AppColors.textBlack.withValues(
+                                    alpha: 0.8,
+                                  ),
                                 ),
                           ),
                           Text(
                             '82%',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
+                            style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
                                   color: AppColors.textBlack,
                                   fontWeight: FontWeight.w700,
@@ -260,7 +287,9 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                       const SizedBox(height: AppSpacing.xs),
                       LinearProgressIndicator(
                         value: 0.82,
-                        backgroundColor: AppColors.textBlack.withValues(alpha: 0.2),
+                        backgroundColor: AppColors.textBlack.withValues(
+                          alpha: 0.2,
+                        ),
                         valueColor: const AlwaysStoppedAnimation<Color>(
                           AppColors.textBlack,
                         ),
@@ -291,8 +320,11 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildLegendItem(AppColors.background, 'Available',
-                        isOutlined: true),
+                    _buildLegendItem(
+                      AppColors.background,
+                      'Available',
+                      isOutlined: true,
+                    ),
                     const SizedBox(width: AppSpacing.sm),
                     _buildLegendItem(AppColors.primaryDark, 'Booked'),
                     const SizedBox(width: AppSpacing.sm),
@@ -352,18 +384,20 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                   if (_rows.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.xl),
+                        vertical: AppSpacing.xl,
+                      ),
                       child: Column(
                         children: [
-                          Icon(Icons.chair_outlined,
-                              size: 36, color: AppColors.divider),
+                          Icon(
+                            Icons.chair_outlined,
+                            size: 36,
+                            color: AppColors.divider,
+                          ),
                           const SizedBox(height: AppSpacing.sm),
                           Text(
                             'No seating layout defined.\nSet one up in the Layout Editor.',
                             textAlign: TextAlign.center,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
+                            style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: AppColors.textHint),
                           ),
                         ],
@@ -375,11 +409,7 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: _rows.map((row) {
-                          return _buildSeatRow(
-                            context,
-                            row,
-                            reservedSeats,
-                          );
+                          return _buildSeatRow(context, row, reservedSeats);
                         }).toList(),
                       ),
                     ),
@@ -398,7 +428,8 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                             movieTitle: _scheduledMovies.isNotEmpty
                                 ? _scheduledMovies.first.movie.title
                                 : 'No Movie Scheduled',
-                            showtime: _scheduledMovies.isNotEmpty &&
+                            showtime:
+                                _scheduledMovies.isNotEmpty &&
                                     _scheduledMovies.first.showtimes.isNotEmpty
                                 ? _scheduledMovies.first.showtimes.first
                                 : '10:00 AM',
@@ -411,8 +442,11 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.open_in_new,
-                        size: 16, color: AppColors.primary),
+                    icon: const Icon(
+                      Icons.open_in_new,
+                      size: 16,
+                      color: AppColors.primary,
+                    ),
                     label: Text(
                       'Open Full Interactive Seating Chart',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -441,9 +475,9 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                 children: [
                   Text(
                     'AVAILABILITY BREAKDOWN',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      letterSpacing: 1.0,
-                    ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelSmall?.copyWith(letterSpacing: 1.0),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Row(
@@ -454,9 +488,7 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                         children: [
                           Text(
                             '$_totalCapacity',
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineMedium
+                            style: Theme.of(context).textTheme.headlineMedium
                                 ?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           Text(
@@ -470,9 +502,7 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                         children: [
                           Text(
                             '$bookedCount',
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineMedium
+                            style: Theme.of(context).textTheme.headlineMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.primaryDark,
@@ -652,7 +682,9 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
               top: Radius.circular(AppRadius.lg),
             ),
             child: AppImage(
-              urlOrPath: movie.bannerUrl.isNotEmpty ? movie.bannerUrl : movie.posterUrl,
+              urlOrPath: movie.bannerUrl.isNotEmpty
+                  ? movie.bannerUrl
+                  : movie.posterUrl,
               height: 180,
               width: double.infinity,
               fit: BoxFit.cover,
@@ -676,9 +708,7 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                     Expanded(
                       child: Text(
                         movie.title,
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineMedium
+                        style: Theme.of(context).textTheme.headlineMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
                               color: AppColors.primaryDark,
@@ -687,14 +717,15 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                     ),
                     Row(
                       children: [
-                        const Icon(Icons.star,
-                            color: AppColors.primary, size: 16),
+                        const Icon(
+                          Icons.star,
+                          color: AppColors.primary,
+                          size: 16,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           movie.rating.toStringAsFixed(1),
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
+                          style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(
                                 color: AppColors.primaryDark,
                                 fontWeight: FontWeight.w700,
@@ -707,19 +738,19 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: [
-                    const Icon(Icons.access_time,
-                        color: AppColors.textSecondary, size: 18),
+                    const Icon(
+                      Icons.access_time,
+                      color: AppColors.textSecondary,
+                      size: 18,
+                    ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         showtimesStr,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     if (movie.duration.isNotEmpty) ...[
@@ -735,15 +766,16 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
-                      const Icon(Icons.masks_outlined,
-                          color: AppColors.textSecondary, size: 18),
+                      const Icon(
+                        Icons.masks_outlined,
+                        color: AppColors.textSecondary,
+                        size: 18,
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           movie.genres.join(', '),
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
+                          style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(color: AppColors.textSecondary),
                         ),
                       ),
@@ -758,8 +790,11 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
     );
   }
 
-  Widget _buildLegendItem(Color color, String label,
-      {bool isOutlined = false}) {
+  Widget _buildLegendItem(
+    Color color,
+    String label, {
+    bool isOutlined = false,
+  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -775,10 +810,7 @@ class _OwnerScreenDetailsScreenState extends State<OwnerScreenDetailsScreen> {
         const SizedBox(width: 4),
         Text(
           label,
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(fontSize: 10),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10),
         ),
       ],
     );

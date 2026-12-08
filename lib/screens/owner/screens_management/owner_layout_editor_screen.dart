@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:booking/core/theme/app_theme.dart';
 import 'package:booking/core/constants/app_constants.dart';
 import 'package:booking/data/mock_data.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 import 'package:booking/models/seat_row_model.dart';
 import 'package:booking/screens/owner/widgets/admin_app_bar.dart';
 
@@ -106,7 +107,10 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
         ),
         title: const Text(
           'Reset Layout?',
-          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         content: Text(
           'This will restore the default layout for ${widget.screenName}. Any custom changes will be lost.',
@@ -115,38 +119,63 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Reset', style: TextStyle(color: Colors.redAccent)),
+            child: const Text(
+              'Reset',
+              style: TextStyle(color: Colors.redAccent),
+            ),
           ),
         ],
       ),
-    ).then((confirmed) {
+    ).then((confirmed) async {
       if (confirmed == true) {
         setState(() {
           _rows = MockData.defaultLayoutFor(widget.screenName);
           _rebuildControllers();
         });
         _persistToMockData();
+        try {
+          await SupabaseCatalogService.instance.saveTheaterScreens(
+            widget.theaterName,
+          );
+        } catch (error, stackTrace) {
+          debugPrint('Screen layout reset failed: $error\n$stackTrace');
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Screen layout could not be reset: $error'),
+              ),
+            );
+          }
+        }
       }
     });
   }
 
   void _persistToMockData() {
     MockData.screenLayouts[widget.theaterName] ??= {};
-    MockData.screenLayouts[widget.theaterName]![widget.screenName] =
-        _rows.map((r) => r.copyWith()).toList();
+    MockData.screenLayouts[widget.theaterName]![widget.screenName] = _rows
+        .map((r) => r.copyWith())
+        .toList();
   }
 
   Future<void> _saveChanges() async {
     _persistToMockData();
-    await MockData.saveAll();
+    await SupabaseCatalogService.instance.saveTheaterScreens(
+      widget.theaterName,
+    );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${widget.screenName} seating layout saved successfully!'),
+          content: Text(
+            '${widget.screenName} seating layout saved successfully!',
+          ),
           backgroundColor: AppColors.primaryDark,
           duration: const Duration(seconds: 2),
         ),
@@ -181,12 +210,18 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(AppRadius.full),
-              border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.4),
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.chair_outlined, size: 14, color: AppColors.primary),
+                const Icon(
+                  Icons.chair_outlined,
+                  size: 14,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   '$_totalSeats seats',
@@ -209,9 +244,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
           const Divider(color: AppColors.divider, height: 1),
 
           // ── Row Editor ──
-          Expanded(
-            child: _buildEditorSection(),
-          ),
+          Expanded(child: _buildEditorSection()),
         ],
       ),
       bottomNavigationBar: Container(
@@ -258,7 +291,11 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
               flex: 2,
               child: ElevatedButton.icon(
                 onPressed: _saveChanges,
-                icon: const Icon(Icons.check_circle_outline, size: 18, color: AppColors.textBlack),
+                icon: const Icon(
+                  Icons.check_circle_outline,
+                  size: 18,
+                  color: AppColors.textBlack,
+                ),
                 label: const Text(
                   'Save Changes',
                   style: TextStyle(
@@ -320,12 +357,18 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                   decoration: BoxDecoration(
                     color: Colors.redAccent.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.full),
-                    border: Border.all(color: Colors.redAccent.withValues(alpha: 0.4)),
+                    border: Border.all(
+                      color: Colors.redAccent.withValues(alpha: 0.4),
+                    ),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.restart_alt, size: 13, color: Colors.redAccent),
+                      Icon(
+                        Icons.restart_alt,
+                        size: 13,
+                        color: Colors.redAccent,
+                      ),
                       SizedBox(width: 4),
                       Text(
                         'Reset',
@@ -383,9 +426,9 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
                 child: Text(
                   'No rows yet. Tap "Add Row" to begin.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textHint,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: AppColors.textHint),
                 ),
               ),
             )
@@ -478,9 +521,9 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
             const SizedBox(height: AppSpacing.md),
             Text(
               'No rows added yet',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textHint,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textHint),
             ),
           ],
         ),
@@ -574,7 +617,10 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(AppRadius.sm),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1,
+                      ),
                     ),
                   ),
                 ),

@@ -9,6 +9,7 @@ import 'package:booking/core/utils/ist_time_utils.dart';
 import 'package:booking/data/mock_data.dart';
 import 'package:booking/models/movie_model.dart';
 import 'package:booking/screens/owner/schedule_management/edit_schedule_dialog.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 class OwnerScheduleScreen extends StatefulWidget {
   final String theaterName;
@@ -52,16 +53,20 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
   List<String> get _timeSlots {
     // Look up by theater name first; fall back to the default slots so any
     // theater always has times to display.
-    return _theaterData[_selectedTheater]?[_selectedScreen]
-        ?? _defaultScreenSlots[_selectedScreen]
-        ?? ['10:00 AM', '01:30 PM', '04:30 PM', '07:30 PM', '09:30 PM'];
+    return _theaterData[_selectedTheater]?[_selectedScreen] ??
+        _defaultScreenSlots[_selectedScreen] ??
+        ['10:00 AM', '01:30 PM', '04:30 PM', '07:30 PM', '09:30 PM'];
   }
 
   final Set<String> _selectedTimes = {};
 
   List<MovieModel> get _availableMovies {
     final forTheater = MockData.allMovies
-        .where((m) => m.theaters.any((t) => MockData.theaterMatches(t, widget.theaterName)))
+        .where(
+          (m) => m.theaters.any(
+            (t) => MockData.theaterMatches(t, widget.theaterName),
+          ),
+        )
         .toList();
     if (forTheater.isNotEmpty) return forTheater;
     return MockData.allMovies;
@@ -70,8 +75,13 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
   @override
   void initState() {
     super.initState();
+    SupabaseCatalogService.instance.dataVersion.addListener(
+      _onMovieDataChanged,
+    );
     final avail = _availableMovies;
-    _selectedMovie = avail.isNotEmpty ? avail.first.title : (MockData.allMovies.isNotEmpty ? MockData.allMovies.first.title : '');
+    _selectedMovie = avail.isNotEmpty
+        ? avail.first.title
+        : (MockData.allMovies.isNotEmpty ? MockData.allMovies.first.title : '');
     // Lock the theater to the owner's own theater
     _selectedTheater = widget.theaterName;
     // Use IST-aligned date so the saved label matches the user module's date chips
@@ -84,8 +94,15 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
     _loadExistingSchedules();
   }
 
+  void _onMovieDataChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    SupabaseCatalogService.instance.dataVersion.removeListener(
+      _onMovieDataChanged,
+    );
     _dateCtrl.dispose();
     super.dispose();
   }
@@ -101,8 +118,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
       if (screenMap == null) return;
       screenMap.forEach((screen, times) {
         if (times.isNotEmpty) {
-          _schedulePreview
-              .putIfAbsent(dateLabel, () => {})[screen] = {
+          _schedulePreview.putIfAbsent(dateLabel, () => {})[screen] = {
             'movie': movieTitle,
             'time': times.first,
           };
@@ -118,7 +134,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
   Set<String> get _allOccupiedTimes {
     final dateLabel = IstTimeUtils.formatDateLabel(_selectedDateObj);
     final Set<String> times = {};
-    
+
     for (final movieEntry in MockData.movieSchedules.entries) {
       final theaterMap = movieEntry.value[dateLabel];
       if (theaterMap != null) {
@@ -131,7 +147,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
         }
       }
     }
-    
+
     times.addAll(_occupiedSlots[dateLabel]?[_selectedScreen] ?? {});
     return times;
   }
@@ -217,7 +233,10 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   AdminDropdown<String>(
-                    value: _availableMovies.any((m) => m.title == _selectedMovie) ? _selectedMovie : null,
+                    value:
+                        _availableMovies.any((m) => m.title == _selectedMovie)
+                        ? _selectedMovie
+                        : null,
                     hintText: 'Select a movie',
                     prefixIcon: const Icon(
                       Icons.movie_creation_outlined,
@@ -328,10 +347,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
 
-                  Text(
-                    'Date',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
+                  Text('Date', style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: AppSpacing.xs),
                   AdminTextField(
                     controller: _dateCtrl,
@@ -346,7 +362,11 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                       if (picked != null) {
                         setState(() {
                           // Normalize to UTC midnight to match generateAvailableDates labels
-                          _selectedDateObj = DateTime.utc(picked.year, picked.month, picked.day);
+                          _selectedDateObj = DateTime.utc(
+                            picked.year,
+                            picked.month,
+                            picked.day,
+                          );
                           // Update the text field for visual confirmation
                           _dateCtrl.text =
                               '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
@@ -366,15 +386,16 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                         'Available Time Slots',
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
-                      
+
                       const Spacer(),
                       if (_selectedTimes.isNotEmpty)
                         Text(
                           '${_selectedTimes.length} selected',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                     ],
                   ),
@@ -416,8 +437,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                                 : isOccupied
                                 ? AppColors.surface
                                 : AppColors.background,
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.sm),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                             border: Border.all(
                               color: isSelected
                                   ? AppColors.primary
@@ -429,10 +449,12 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                             boxShadow: isSelected
                                 ? [
                                     BoxShadow(
-                                      color: AppColors.primary.withValues(alpha: 0.35),
+                                      color: AppColors.primary.withValues(
+                                        alpha: 0.35,
+                                      ),
                                       blurRadius: 8,
                                       offset: const Offset(0, 3),
-                                    )
+                                    ),
                                   ]
                                 : [],
                           ),
@@ -444,16 +466,16 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                                 if (isSelected || isOccupied) ...[
                                   Icon(
                                     Icons.check_circle_rounded,
-                                    color: isSelected ? AppColors.textBlack : AppColors.textHint,
+                                    color: isSelected
+                                        ? AppColors.textBlack
+                                        : AppColors.textHint,
                                     size: 12,
                                   ),
                                   const SizedBox(width: 3),
                                 ],
                                 Text(
                                   time,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
+                                  style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(
                                         color: isSelected
                                             ? AppColors.textBlack
@@ -476,107 +498,160 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                   const SizedBox(height: AppSpacing.xl),
 
                   AdminButton(
-                    text: 'Confirm Schedule (${_selectedTimes.length} slot${_selectedTimes.length > 1 ? 's' : ''})',
+                    text:
+                        'Confirm Schedule (${_selectedTimes.length} slot${_selectedTimes.length > 1 ? 's' : ''})',
                     icon: Icons.event_available,
                     onPressed: _selectedTimes.isEmpty
                         ? null
                         : () async {
                             final sortedTimes = _selectedTimes.toList()
                               ..sort((a, b) {
-                                return _timeSlots.indexOf(a)
+                                return _timeSlots
+                                    .indexOf(a)
                                     .compareTo(_timeSlots.indexOf(b));
                               });
                             final timeSummary = sortedTimes.join(', ');
-                            final dateLabel = IstTimeUtils.formatDateLabel(_selectedDateObj);
-                              
-                              _schedulePreview
-                                  .putIfAbsent(dateLabel, () => {})[_selectedScreen] = {
-                                'movie': _selectedMovie,
-                                'time': sortedTimes.first,
-                              };
-                              _occupiedSlots
-                                  .putIfAbsent(dateLabel, () => {})
-                                  .putIfAbsent(_selectedScreen, () => {})
-                                  .addAll(_selectedTimes);
+                            final dateLabel = IstTimeUtils.formatDateLabel(
+                              _selectedDateObj,
+                            );
 
-                              // Save to global schedules so the user app sees it
-                              MockData.movieSchedules.putIfAbsent(_selectedMovie, () => {});
-                              MockData.movieSchedules[_selectedMovie]!.putIfAbsent(dateLabel, () => {});
-                              MockData.movieSchedules[_selectedMovie]![dateLabel]!.putIfAbsent(_selectedTheater, () => {});
-                              
-                              // Keep any existing times and add the newly selected ones
-                              final existingTimes = MockData.movieSchedules[_selectedMovie]![dateLabel]![_selectedTheater]![_selectedScreen] ?? [];
-                              final newTimesSet = Set<String>.from(existingTimes)..addAll(_selectedTimes);
-                              
-                              // Sort times chronologically
-                              final sortedGlobalTimes = newTimesSet.toList()
-                                ..sort((a, b) {
-                                  return _timeSlots.indexOf(a)
-                                      .compareTo(_timeSlots.indexOf(b));
-                                });
-                              MockData.movieSchedules[_selectedMovie]![dateLabel]![_selectedTheater]![_selectedScreen] = sortedGlobalTimes;
+                            _schedulePreview.putIfAbsent(
+                              dateLabel,
+                              () => {},
+                            )[_selectedScreen] = {
+                              'movie': _selectedMovie,
+                              'time': sortedTimes.first,
+                            };
+                            _occupiedSlots
+                                .putIfAbsent(dateLabel, () => {})
+                                .putIfAbsent(_selectedScreen, () => {})
+                                .addAll(_selectedTimes);
 
-                              // Ensure this theater is recorded in the movie's theaters list
-                              final movieIdx = MockData.allMovies.indexWhere(
-                                (m) => m.title.trim().toLowerCase() == _selectedMovie.trim().toLowerCase(),
-                              );
-                              if (movieIdx != -1) {
-                                final currentMovie = MockData.allMovies[movieIdx];
-                                if (!currentMovie.theaters.any((t) => MockData.theaterMatches(t, _selectedTheater))) {
-                                  final updatedTheaters = List<String>.from(currentMovie.theaters)..add(_selectedTheater);
-                                  final updatedMovie = currentMovie.copyWith(theaters: updatedTheaters);
-                                  MockData.allMovies[movieIdx] = updatedMovie;
-                                  final featIdx = MockData.featuredMovies.indexWhere(
-                                    (m) => m.id == currentMovie.id || m.title.trim().toLowerCase() == _selectedMovie.trim().toLowerCase(),
-                                  );
-                                  if (featIdx != -1) {
-                                    MockData.featuredMovies[featIdx] = updatedMovie;
-                                  }
+                            // Save to global schedules so the user app sees it
+                            MockData.movieSchedules.putIfAbsent(
+                              _selectedMovie,
+                              () => {},
+                            );
+                            MockData.movieSchedules[_selectedMovie]!
+                                .putIfAbsent(dateLabel, () => {});
+                            MockData.movieSchedules[_selectedMovie]![dateLabel]!
+                                .putIfAbsent(_selectedTheater, () => {});
+
+                            // Keep any existing times and add the newly selected ones
+                            final existingTimes =
+                                MockData
+                                    .movieSchedules[_selectedMovie]![dateLabel]![_selectedTheater]![_selectedScreen] ??
+                                [];
+                            final newTimesSet = Set<String>.from(existingTimes)
+                              ..addAll(_selectedTimes);
+
+                            // Sort times chronologically
+                            final sortedGlobalTimes = newTimesSet.toList()
+                              ..sort((a, b) {
+                                return _timeSlots
+                                    .indexOf(a)
+                                    .compareTo(_timeSlots.indexOf(b));
+                              });
+                            MockData.movieSchedules[_selectedMovie]![dateLabel]![_selectedTheater]![_selectedScreen] =
+                                sortedGlobalTimes;
+
+                            // Ensure this theater is recorded in the movie's theaters list
+                            final movieIdx = MockData.allMovies.indexWhere(
+                              (m) =>
+                                  m.title.trim().toLowerCase() ==
+                                  _selectedMovie.trim().toLowerCase(),
+                            );
+                            if (movieIdx != -1) {
+                              final currentMovie = MockData.allMovies[movieIdx];
+                              if (!currentMovie.theaters.any(
+                                (t) => MockData.theaterMatches(
+                                  t,
+                                  _selectedTheater,
+                                ),
+                              )) {
+                                final updatedTheaters = List<String>.from(
+                                  currentMovie.theaters,
+                                )..add(_selectedTheater);
+                                final updatedMovie = currentMovie.copyWith(
+                                  theaters: updatedTheaters,
+                                );
+                                MockData.allMovies[movieIdx] = updatedMovie;
+                                final featIdx = MockData.featuredMovies
+                                    .indexWhere(
+                                      (m) =>
+                                          m.id == currentMovie.id ||
+                                          m.title.trim().toLowerCase() ==
+                                              _selectedMovie
+                                                  .trim()
+                                                  .toLowerCase(),
+                                    );
+                                if (featIdx != -1) {
+                                  MockData.featuredMovies[featIdx] =
+                                      updatedMovie;
                                 }
                               }
+                            }
 
-                              // Persist immediately
-                              final messenger = ScaffoldMessenger.of(context);
-                              await MockData.saveAll();
-
-                              setState(() {
-                                _selectedTimes.clear();
-                                _selectedTimes.add(
-                                  _timeSlots.firstWhere(
-                                    (t) => !_isOccupied(t),
-                                    orElse: () => _timeSlots.first,
+                            // Persist immediately
+                            final messenger = ScaffoldMessenger.of(context);
+                            try {
+                              await SupabaseCatalogService.instance
+                                  .saveTheaterSchedules(_selectedTheater);
+                            } catch (error, stackTrace) {
+                              debugPrint(
+                                'Owner schedule sync failed: $error\n$stackTrace',
+                              );
+                              if (mounted) {
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Schedule could not be synchronized: $error',
+                                    ),
                                   ),
                                 );
-                              });
-                              messenger.showSnackBar(
-                                SnackBar(
-                                  backgroundColor: AppColors.primary,
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: const Duration(seconds: 3),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius:
-                                        BorderRadius.circular(AppRadius.sm),
-                                  ),
-                                  content: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.check_circle_outline,
-                                        color: Colors.white,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          '$_selectedMovie on $_selectedScreen\n$timeSummary',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                              }
+                              return;
+                            }
+
+                            setState(() {
+                              _selectedTimes.clear();
+                              _selectedTimes.add(
+                                _timeSlots.firstWhere(
+                                  (t) => !_isOccupied(t),
+                                  orElse: () => _timeSlots.first,
                                 ),
                               );
+                            });
+                            messenger.showSnackBar(
+                              SnackBar(
+                                backgroundColor: AppColors.primary,
+                                behavior: SnackBarBehavior.floating,
+                                duration: const Duration(seconds: 3),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.sm,
+                                  ),
+                                ),
+                                content: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.check_circle_outline,
+                                      color: Colors.white,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        '$_selectedMovie on $_selectedScreen\n$timeSummary',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
                           },
                   ),
                 ],
@@ -640,8 +715,14 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
             _buildTimelineRow(
               'SCR 01',
               'Screen 01',
-              _schedulePreview[IstTimeUtils.formatDateLabel(_selectedDateObj)]?['Screen 01']?['movie'] ?? 'No Show Scheduled',
-              _schedulePreview[IstTimeUtils.formatDateLabel(_selectedDateObj)]?['Screen 01']?['time'] ?? '--',
+              _schedulePreview[IstTimeUtils.formatDateLabel(
+                    _selectedDateObj,
+                  )]?['Screen 01']?['movie'] ??
+                  'No Show Scheduled',
+              _schedulePreview[IstTimeUtils.formatDateLabel(
+                    _selectedDateObj,
+                  )]?['Screen 01']?['time'] ??
+                  '--',
               0.3,
               0.4,
               _selectedScreen == 'Screen 01',
@@ -650,8 +731,14 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
             _buildTimelineRow(
               'SCR 02',
               'Screen 02',
-              _schedulePreview[IstTimeUtils.formatDateLabel(_selectedDateObj)]?['Screen 02']?['movie'] ?? 'No Show Scheduled',
-              _schedulePreview[IstTimeUtils.formatDateLabel(_selectedDateObj)]?['Screen 02']?['time'] ?? '--',
+              _schedulePreview[IstTimeUtils.formatDateLabel(
+                    _selectedDateObj,
+                  )]?['Screen 02']?['movie'] ??
+                  'No Show Scheduled',
+              _schedulePreview[IstTimeUtils.formatDateLabel(
+                    _selectedDateObj,
+                  )]?['Screen 02']?['time'] ??
+                  '--',
               0.5,
               0.3,
               _selectedScreen == 'Screen 02',
@@ -684,9 +771,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                         children: [
                           Text(
                             'Schedule Overlap Risk',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
+                            style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
                                   color: AppColors.primaryDark,
                                   fontWeight: FontWeight.w700,
@@ -698,9 +783,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                             '$_selectedScreen only leaves 15 minutes for '
                             'cleaning after the previous show.\n'
                             'Recommended buffer: 30 mins.',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: AppColors.textPrimary,
                                   height: 1.4,
@@ -753,8 +836,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
               Icon(
                 isSelected ? Icons.tv : Icons.tv_outlined,
                 size: 16,
-                color:
-                    isSelected ? AppColors.primary : AppColors.textPrimary,
+                color: isSelected ? AppColors.primary : AppColors.textPrimary,
               ),
               const SizedBox(width: 4),
               Text(
@@ -778,10 +860,8 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
             child: Stack(
               children: [
                 Positioned(
-                  left:
-                      MediaQuery.of(context).size.width * 0.6 * startPct,
-                  width:
-                      MediaQuery.of(context).size.width * 0.6 * widthPct,
+                  left: MediaQuery.of(context).size.width * 0.6 * startPct,
+                  width: MediaQuery.of(context).size.width * 0.6 * widthPct,
                   top: 0,
                   bottom: 0,
                   child: Container(
@@ -835,7 +915,9 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
             child: GestureDetector(
               onTap: () async {
                 // Find the times for this movie on this screen/date
-                final dateLabel = IstTimeUtils.formatDateLabel(_selectedDateObj);
+                final dateLabel = IstTimeUtils.formatDateLabel(
+                  _selectedDateObj,
+                );
                 List<String> currentTimes = [];
                 MockData.movieSchedules.forEach((title, dates) {
                   if (title.trim().toLowerCase() ==
@@ -845,7 +927,8 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                       theaterMap.forEach((th, screens) {
                         if (MockData.theaterMatches(th, _selectedTheater)) {
                           final times = screens[screenName] ?? [];
-                          if (times.isNotEmpty) currentTimes = List<String>.from(times);
+                          if (times.isNotEmpty)
+                            currentTimes = List<String>.from(times);
                         }
                       });
                     }

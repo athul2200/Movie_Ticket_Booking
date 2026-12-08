@@ -3,6 +3,8 @@ import 'package:booking/core/theme/app_theme.dart';
 import 'package:booking/screens/owner/dashboard/owner_dashboard_screen.dart';
 import 'package:booking/screens/owner/screens_management/owner_screens_list_screen.dart';
 import 'package:booking/screens/owner/movies_management/owner_movies_screen.dart';
+import 'package:booking/services/auth_service.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 
 class OwnerMainScreen extends StatefulWidget {
   final String theaterName;
@@ -14,6 +16,35 @@ class OwnerMainScreen extends StatefulWidget {
 
 class _OwnerMainScreenState extends State<OwnerMainScreen> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    SupabaseCatalogService.instance.dataVersion.addListener(
+      _onMovieDataChanged,
+    );
+    final profile = AuthService.instance.cachedProfile;
+    if (profile != null) {
+      SupabaseCatalogService.instance.loadForProfile(profile).catchError((
+        Object error,
+        StackTrace stackTrace,
+      ) {
+        debugPrint('Owner movie catalog load failed: $error\n$stackTrace');
+      });
+    }
+  }
+
+  void _onMovieDataChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    SupabaseCatalogService.instance.dataVersion.removeListener(
+      _onMovieDataChanged,
+    );
+    super.dispose();
+  }
 
   void setIndex(int index) {
     setState(() {
@@ -32,9 +63,7 @@ class _OwnerMainScreenState extends State<OwnerMainScreen> {
             theaterName: widget.theaterName,
             onNavigateToMovies: () => setIndex(1),
           ),
-          OwnerMoviesScreen(
-            theaterName: widget.theaterName,
-          ),
+          OwnerMoviesScreen(theaterName: widget.theaterName),
           OwnerScreensListScreen(theaterName: widget.theaterName),
         ],
       ),

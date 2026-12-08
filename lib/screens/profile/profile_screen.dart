@@ -8,6 +8,7 @@ import 'package:booking/data/mock_data.dart';
 import 'package:booking/models/review_model.dart';
 import 'package:booking/navigation/app_router.dart';
 import 'package:booking/services/auth_service.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 import 'package:booking/widgets/bottom_nav_bar.dart';
 import 'package:booking/screens/my_bookings/my_bookings_screen.dart';
 
@@ -740,7 +741,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 );
 
                 MockData.reviews.insert(0, newReview);
-                await MockData.addMovieRating(
+                await SupabaseCatalogService.instance.saveMovieRating(
                   _selectedReviewMovieTitle!,
                   _reviewStars.toDouble(),
                 );
