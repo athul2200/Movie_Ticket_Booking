@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:booking/theme/app_theme.dart';
 import 'package:booking/data/mock_data.dart';
+import 'package:booking/services/auth_service.dart';
+import 'package:booking/services/supabase_catalog_service.dart';
 import 'sidebar.dart';
 import 'admin_movie_management_screen.dart';
 import 'all_bookings_screen.dart';
@@ -44,6 +46,18 @@ class _AdminDashboardState extends State<AdminDashboard> {
   @override
   void initState() {
     super.initState();
+    SupabaseCatalogService.instance.dataVersion.addListener(
+      _onCatalogDataChanged,
+    );
+    final profile = AuthService.instance.cachedProfile;
+    if (profile != null && profile.role == UserRole.admin) {
+      SupabaseCatalogService.instance.loadForProfile(profile).catchError((
+        Object error,
+        StackTrace stackTrace,
+      ) {
+        debugPrint('Admin movie catalog load failed: $error\n$stackTrace');
+      });
+    }
     _screens = const [
       _HomeDashboard(),
       AdminMovieManagementScreen(),
@@ -53,6 +67,18 @@ class _AdminDashboardState extends State<AdminDashboard> {
       UserDirectoryScreen(),
       ReviewsScreen(),
     ];
+  }
+
+  void _onCatalogDataChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    SupabaseCatalogService.instance.dataVersion.removeListener(
+      _onCatalogDataChanged,
+    );
+    super.dispose();
   }
 
   // ── Section title ─────────────────────────────────────────────
@@ -126,13 +152,20 @@ class _AdminDashboardState extends State<AdminDashboard> {
                     title: _sectionTitle,
                     showMenuButton: !isWide,
                     onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
-                    onBackTap: () {
+                    onBackTap: () async {
                       if (widget.onLogout != null) {
                         // Web context: AdminAuthGate provides a logout callback.
                         widget.onLogout!();
                       } else {
-                        // Mobile context: navigate back to login.
-                        Navigator.pushReplacementNamed(context, '/login');
+                        // Mobile context: sign out and navigate back to login.
+                        await AuthService.instance.logout();
+                        if (context.mounted) {
+                          Navigator.pushNamedAndRemoveUntil(
+                            context,
+                            '/login',
+                            (r) => false,
+                          );
+                        }
                       }
                     },
                   ),

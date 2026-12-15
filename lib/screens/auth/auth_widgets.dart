@@ -1,8 +1,9 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:booking/core/theme/app_theme.dart';
 import 'package:booking/core/constants/app_constants.dart';
+import 'package:booking/services/auth_service.dart';
 
 // ============================================================
 // Auth Widgets — Shared components for Login and Sign-Up screens
@@ -291,17 +292,15 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
       _error = '';
     });
     try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      await AuthService.instance.sendPasswordReset(email);
       if (mounted) setState(() => _sent = true);
-    } on FirebaseAuthException catch (e) {
+    } on AuthException catch (e) {
       if (mounted) {
-        setState(() {
-          _error = switch (e.code) {
-            'user-not-found' => 'No account found with this email.',
-            'invalid-email' => 'Please enter a valid email address.',
-            _ => 'Could not send reset email. Please try again.',
-          };
-        });
+        setState(() => _error = AuthService.mapSupabaseAuthError(e));
+      }
+    } on AuthAppException catch (e) {
+      if (mounted) {
+        setState(() => _error = e.userMessage);
       }
     } catch (_) {
       if (mounted) {

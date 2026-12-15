@@ -59,9 +59,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController();
-    _emailController = TextEditingController();
-    _phoneController = TextEditingController();
+    final profile = AuthService.instance.cachedProfile;
+    _nameController = TextEditingController(text: profile?.displayName ?? '');
+    _emailController = TextEditingController(text: profile?.email ?? '');
+    _phoneController = TextEditingController(text: profile?.phoneNumber ?? '');
   }
 
   @override
@@ -771,7 +772,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Log Out button — signs out Firebase session and navigates to /login.
+  /// Log Out button — signs out the current session and navigates to /login.
   Widget _buildLogoutButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,

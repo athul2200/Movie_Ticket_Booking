@@ -19,13 +19,12 @@ import 'package:booking/data/mock_data.dart';
 // App Router — Named route definitions and role-based guards
 //
 // Route guards are a secondary UX layer (not server-side enforcement).
-// Firestore Security Rules in the Firebase Console are the authoritative
-// access-control layer.
+// Server-side database policies are the authoritative access-control layer.
 //
 // Guard logic:
 //   /home  → requires UserRole.user  + isActive
 //   /owner → requires UserRole.owner + isActive + valid assignedTheater
-//              AND the route argument must match the Firestore theater
+//              AND the route argument must match the assigned theater
 //   /admin → requires UserRole.admin + isActive
 // ============================================================
 
@@ -160,7 +159,7 @@ class AppRouter {
           return _redirectToLogin(settings);
         }
 
-        // Validate that the requested route argument matches the Firestore theater.
+        // Validate that the requested route argument matches the assigned theater.
         // This prevents an owner from changing the theater by editing the argument.
         // No default — if the argument is absent or mismatched, deny access.
         final requestedTheater = settings.arguments as String?;

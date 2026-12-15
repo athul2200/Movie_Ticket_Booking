@@ -14,6 +14,7 @@ import 'package:booking/screens/owner/widgets/admin_text_field.dart';
 import 'package:booking/screens/owner/widgets/admin_dropdown.dart';
 import 'package:booking/widgets/app_image.dart';
 import 'package:booking/services/supabase_catalog_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// ============================================================
 /// Add / Edit Movie Screen — Pure form for entering movie details
@@ -57,6 +58,8 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
   String _posterSource = 'URL';
   String? _uploadedPosterPath;
   late final Set<String> _selectedTheaters;
+  bool _isSubmitting = false;
+  String? _submitError;
 
   final List<_CastEntry> _castMembers = [];
 
@@ -160,22 +163,44 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
     }
   }
 
-  Future<void> _submitForm() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      if (_posterSource == 'URL' && _posterUrlCtrl.text.trim().isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please enter a poster URL.')),
-        );
-        return;
-      } else if (_posterSource == 'Upload' && _uploadedPosterPath == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Please select a poster image from device.'),
-          ),
-        );
-        return;
+  String _formatSaveError(Object error) {
+    if (error is PostgrestException) {
+      if (error.code == '42501' ||
+          error.message.toLowerCase().contains('row-level security')) {
+        return 'Permission denied by Supabase RLS policy (${error.message}).';
       }
+      return error.message;
+    }
+    if (error is StorageException) {
+      return 'Poster upload failed: ${error.message}';
+    }
+    return error.toString();
+  }
 
+  Future<void> _submitForm() async {
+    if (_isSubmitting) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    if (_posterSource == 'URL' && _posterUrlCtrl.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a poster URL.')),
+      );
+      return;
+    } else if (_posterSource == 'Upload' && _uploadedPosterPath == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a poster image from device.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+      _submitError = null;
+    });
+
+    try {
       final String poster = _posterSource == 'URL'
           ? _posterUrlCtrl.text.trim()
           : _uploadedPosterPath!;
@@ -246,12 +271,13 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
             MockData.allMovies[existingIndex] = movieToEdit;
           }
           if (featIndex != -1) MockData.featuredMovies[featIndex] = movieToEdit;
+          final msg = _formatSaveError(error);
           if (mounted) {
+            setState(() => _submitError = msg);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(
-                  'Movie could not be saved to the shared catalog: $error',
-                ),
+                backgroundColor: Colors.red.shade700,
+                content: Text('Could not update movie: $msg'),
               ),
             );
           }
@@ -291,12 +317,13 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
             );
           } catch (error, stackTrace) {
             debugPrint('Owner movie save failed: $error\n$stackTrace');
+            final msg = _formatSaveError(error);
             if (mounted) {
+              setState(() => _submitError = msg);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(
-                    'Movie could not be saved to the shared catalog: $error',
-                  ),
+                  backgroundColor: Colors.red.shade700,
+                  content: Text('Could not save movie: $msg'),
                 ),
               );
             }
@@ -333,12 +360,13 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
             );
           } catch (error, stackTrace) {
             debugPrint('Owner movie save failed: $error\n$stackTrace');
+            final msg = _formatSaveError(error);
             if (mounted) {
+              setState(() => _submitError = msg);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(
-                    'Movie could not be saved to the shared catalog: $error',
-                  ),
+                  backgroundColor: Colors.red.shade700,
+                  content: Text('Could not save movie: $msg'),
                 ),
               );
             }
@@ -371,6 +399,10 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
           );
           Navigator.pop(context, true);
         }
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
       }
     }
   }
@@ -768,11 +800,44 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 }),
               const SizedBox(height: AppSpacing.xxl),
 
+              if (_submitError != null) ...[
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade900.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(color: Colors.red.shade600),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        color: Colors.red.shade400,
+                        size: 20,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          _submitError!,
+                          style: TextStyle(
+                            color: Colors.red.shade200,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+
               // ── Save / Submit Button ──
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _submitForm,
+                  onPressed: _isSubmitting ? null : _submitForm,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.textBlack,
@@ -781,13 +846,22 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                   ),
-                  child: Text(
-                    isEdit ? 'Save Changes' : 'Add Movie',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: AppColors.textBlack,
+                          ),
+                        )
+                      : Text(
+                          isEdit ? 'Save Changes' : 'Add Movie',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(height: AppSpacing.xxl),

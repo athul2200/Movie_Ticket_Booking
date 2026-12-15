@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:booking/core/theme/app_theme.dart';
 import 'package:booking/core/constants/app_constants.dart';
 import 'package:booking/navigation/app_router.dart';
@@ -130,18 +130,19 @@ class _SignupScreenState extends State<SignupScreen>
 
       // After registration the user role is always 'user' → home.
       Navigator.pushNamedAndRemoveUntil(context, AppRouter.home, (r) => false);
-    } on FirebaseAuthException catch (e) {
-      debugPrint(
-        'Registration FirebaseAuthException code=${e.code}, '
-        'message=${e.message ?? ''}',
+    } on EmailVerificationRequiredException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.userMessage),
+          backgroundColor: AppColors.primary,
+        ),
       );
-      _showError(AuthService.mapFirebaseAuthError(e.code));
-    } on FirebaseException catch (e) {
-      debugPrint(
-        'Registration ${e.plugin} FirebaseException code=${e.code}, '
-        'message=${e.message ?? ''}',
-      );
-      _showError(AuthService.mapFirebaseDatabaseError(e.code));
+      Navigator.pop(context);
+    } on AuthException catch (e) {
+      _showError(AuthService.mapSupabaseAuthError(e));
+    } on PostgrestException catch (e) {
+      _showError(AuthService.mapPostgrestError(e));
     } on AuthAppException catch (e) {
       _showError(e.userMessage);
     } catch (e, stackTrace) {
@@ -149,9 +150,7 @@ class _SignupScreenState extends State<SignupScreen>
         'Registration unexpected exception (${e.runtimeType}): '
         '$e\n$stackTrace',
       );
-      _showError(
-        'Registration failed. Please check your connection and try again.',
-      );
+      _showError('Registration failed: $e');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

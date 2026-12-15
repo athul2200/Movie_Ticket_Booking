@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:booking/services/auth_service.dart';
 import 'package:booking/screens/admin/admin_dashboard.dart';
@@ -19,7 +18,7 @@ import 'package:booking/services/supabase_catalog_service.dart';
 //   This Flutter auth gate (Layer 1) prevents the dashboard from rendering
 //   without a valid admin session. The Netlify hosting URL remains publicly
 //   reachable (Layer 0 — requires paid Netlify feature or reverse proxy to
-//   restrict). Firestore Security Rules (Layer 2) are the authoritative
+//   restrict). Database RLS policies (Layer 2) are the authoritative
 //   data-protection layer regardless of how the UI is reached.
 // ============================================================
 
@@ -56,20 +55,20 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
     super.dispose();
   }
 
-  /// Checks the current Firebase session and Firestore profile.
+  /// Checks the current auth session and profile.
   /// Called on init and again after a successful web login (via onLoginSuccess)
   /// or after web logout (rebuilds to show login screen).
   Future<void> _checkAuth() async {
     setState(() => _state = _AuthGateState.loading);
 
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
+    final userId = AuthService.instance.currentUserId;
+    if (userId == null) {
       if (mounted) setState(() => _state = _AuthGateState.login);
       return;
     }
 
     try {
-      final profile = await AuthService.instance.fetchProfile(user.uid);
+      final profile = await AuthService.instance.fetchProfile(userId);
       if (!mounted) return;
 
       if (profile.role == UserRole.admin && profile.isActive) {
@@ -82,14 +81,14 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
         setState(() => _state = _AuthGateState.dashboard);
       } else {
         // Non-admin or inactive account — sign out and deny.
-        await FirebaseAuth.instance.signOut();
+        await AuthService.instance.logout();
         setState(() => _state = _AuthGateState.denied);
       }
     } catch (e, stackTrace) {
       debugPrint('ADMIN AUTH GATE ERROR: $e');
       debugPrintStack(stackTrace: stackTrace);
 
-      await FirebaseAuth.instance.signOut();
+      await AuthService.instance.logout();
 
       if (mounted) {
         setState(() => _state = _AuthGateState.login);
@@ -99,8 +98,7 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
 
   /// Called by AdminDashboard.onLogout (via _AdminHeader back/logout button).
   Future<void> _handleLogout() async {
-    await FirebaseAuth.instance.signOut();
-    AuthService.instance.logout(); // also clears cachedProfile
+    await AuthService.instance.logout();
     // Rebuild — _checkAuth will find no current user and show login.
     _checkAuth();
   }

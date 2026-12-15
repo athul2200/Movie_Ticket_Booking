@@ -12,11 +12,11 @@ import 'package:booking/services/network_service.dart';
 //      → Offline: navigate to /no-internet
 //      → Online: continue
 //
-//   2. Firebase Auth current user
+//   2. Active auth session check
 //      → No session: navigate to /login
 //      → Session exists: continue
 //
-//   3. Firestore profile fetch + role resolution
+//   3. User profile fetch + role resolution
 //      → user  + isActive → /home
 //      → owner + isActive + theater → /owner (with theater argument)
 //      → admin + isActive → /admin
@@ -69,18 +69,18 @@ class _SplashScreenState extends State<SplashScreen>
       return;
     }
 
-    // Step 2 — Firebase session
-    final currentUser = AuthService.instance.currentUser;
-    if (currentUser == null) {
+    // Step 2 — Auth session
+    final currentUserId = AuthService.instance.currentUserId;
+    if (currentUserId == null) {
       if (mounted) {
         Navigator.pushReplacementNamed(context, AppRouter.login);
       }
       return;
     }
 
-    // Step 3 — Firestore profile + role resolution
+    // Step 3 — Profile + role resolution
     try {
-      final profile = await AuthService.instance.fetchProfile(currentUser.uid);
+      final profile = await AuthService.instance.fetchProfile(currentUserId);
       if (!mounted) return;
 
       switch (profile.role) {

@@ -10,6 +10,7 @@ import 'package:booking/screens/owner/schedule_management/edit_schedule_dialog.d
 import 'package:booking/widgets/app_image.dart';
 import 'package:booking/services/supabase_catalog_service.dart';
 import 'package:booking/services/auth_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// ============================================================
 /// Owner Movies Screen — View movies added to theater catalog.
@@ -33,10 +34,17 @@ class OwnerMoviesScreen extends StatefulWidget {
 class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
   String _selectedScheduleFilter =
       'All'; // 'All' | 'Scheduled' | 'Not Scheduled'
+  bool _isLoading = true;
+  String? _errorMessage;
+  List<MovieModel> _ownerMovies = const [];
 
   @override
   void initState() {
     super.initState();
+    SupabaseCatalogService.instance.dataVersion.addListener(
+      _onCatalogDataChanged,
+    );
+    _loadOwnerMovies();
     if (widget.openAddOnLoad) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _openMovieForm();
@@ -45,9 +53,83 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
   }
 
   @override
+  void dispose() {
+    SupabaseCatalogService.instance.dataVersion.removeListener(
+      _onCatalogDataChanged,
+    );
+    super.dispose();
+  }
+
+  void _onCatalogDataChanged() {
+    if (!mounted) return;
+    setState(() {
+      _ownerMovies = MockData.allMovies.where(_belongsToThisTheater).toList();
+    });
+  }
+
+  @override
   void didUpdateWidget(covariant OwnerMoviesScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    setState(() {});
+    if (oldWidget.theaterName != widget.theaterName) {
+      _loadOwnerMovies();
+    } else {
+      setState(() {});
+    }
+  }
+
+  String _formatLoadError(Object error) {
+    if (error is PostgrestException) {
+      if (error.code == '42501' ||
+          error.message.toLowerCase().contains('row-level security')) {
+        return 'Permission denied by Supabase RLS policy (${error.message}).';
+      }
+      if (error.code == '42703' || error.message.contains('owner_id')) {
+        return 'Database column/migration missing: ${error.message}. Run the Supabase SQL migration first.';
+      }
+      return error.message;
+    }
+    return error.toString();
+  }
+
+  Future<void> _loadOwnerMovies({bool showSpinner = true}) async {
+    final ownerId = AuthService.instance.currentUserId;
+    if (ownerId == null || ownerId.isEmpty) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _ownerMovies = const [];
+        _errorMessage =
+            'No authenticated owner session found. Please sign in again.';
+      });
+      return;
+    }
+
+    if (showSpinner && mounted) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    }
+
+    try {
+      final fetched = await SupabaseCatalogService.instance.fetchOwnerMovies(
+        ownerId: ownerId,
+        theaterId: widget.theaterName,
+      );
+      if (!mounted) return;
+      setState(() {
+        _ownerMovies = fetched;
+        _isLoading = false;
+        _errorMessage = null;
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Owner movies load failed: $error\n$stackTrace');
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = _formatLoadError(error);
+      });
+    }
   }
 
   bool _belongsToThisTheater(MovieModel m) {
@@ -62,10 +144,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
   }
 
   List<MovieModel> get _managedMovies {
-    return MockData.allMovies.where((m) {
-      // Only show movies assigned or scheduled to this owner's theater
-      if (!_belongsToThisTheater(m)) return false;
-
+    return _ownerMovies.where((m) {
       // Schedule filter
       final isScheduled = MockData.isMovieScheduled(
         m.title,
@@ -77,23 +156,14 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
     }).toList();
   }
 
-  int get _theaterMovieCount =>
-      MockData.allMovies.where(_belongsToThisTheater).length;
+  int get _theaterMovieCount => _ownerMovies.length;
 
-  int get _scheduledCount => MockData.allMovies
-      .where(
-        (m) =>
-            _belongsToThisTheater(m) &&
-            MockData.isMovieScheduled(m.title, widget.theaterName),
-      )
+  int get _scheduledCount => _ownerMovies
+      .where((m) => MockData.isMovieScheduled(m.title, widget.theaterName))
       .length;
 
-  int get _notScheduledCount => MockData.allMovies
-      .where(
-        (m) =>
-            _belongsToThisTheater(m) &&
-            !MockData.isMovieScheduled(m.title, widget.theaterName),
-      )
+  int get _notScheduledCount => _ownerMovies
+      .where((m) => !MockData.isMovieScheduled(m.title, widget.theaterName))
       .length;
 
   String get _sectionTitle {
@@ -115,7 +185,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
       ),
     );
     if (result == true) {
-      setState(() {});
+      await _loadOwnerMovies(showSpinner: false);
     }
   }
 
@@ -219,15 +289,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
       appBar: AdminAppBar(title: widget.theaterName),
       body: RefreshIndicator(
         color: AppColors.primary,
-        onRefresh: () async {
-          final profile = AuthService.instance.cachedProfile;
-          if (profile != null) {
-            await SupabaseCatalogService.instance.loadForProfile(profile);
-          } else {
-            await MockData.loadData();
-          }
-          if (mounted) setState(() {});
-        },
+        onRefresh: () => _loadOwnerMovies(showSpinner: false),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -333,7 +395,74 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
             const SizedBox(height: AppSpacing.lg),
 
             // ── Movies List ──
-            if (movies.isEmpty)
+            if (_isLoading && _ownerMovies.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl * 2),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(color: AppColors.primary),
+                      SizedBox(height: AppSpacing.md),
+                      Text(
+                        'Loading your movies...',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else if (_errorMessage != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                child: Container(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(
+                      color: Colors.red.shade400.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.error_outline_rounded,
+                        size: 48,
+                        color: Colors.red.shade400,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        'Unable to load movies',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        _errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Colors.red.shade300,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      ElevatedButton.icon(
+                        onPressed: () => _loadOwnerMovies(),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Retry'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.textBlack,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else if (movies.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
                 child: Center(
@@ -480,15 +609,18 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
+                                backgroundColor: Colors.red.shade700,
                                 content: Text(
-                                  'Movie could not be deleted from the shared catalog: $error',
+                                  'Movie could not be deleted: ${_formatLoadError(error)}',
                                 ),
                               ),
                             );
                           }
                           return;
                         }
+                        if (!mounted) return;
                         setState(() {
+                          _ownerMovies.removeWhere((m) => m.id == movie.id);
                           MockData.allMovies.removeWhere(
                             (m) => m.id == movie.id,
                           );
@@ -497,6 +629,16 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                           );
                           MockData.movieSchedules.remove(movie.title);
                         });
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                '"${movie.title}" removed successfully.',
+                              ),
+                              backgroundColor: AppColors.primary,
+                            ),
+                          );
+                        }
                       }
                     },
                   ),

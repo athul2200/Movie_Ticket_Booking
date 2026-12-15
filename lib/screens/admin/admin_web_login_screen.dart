@@ -1,5 +1,5 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:booking/services/auth_service.dart';
 // Uses the Admin red/white theme — NOT the mobile gold/black theme.
 import 'package:booking/theme/app_theme.dart' as admin_theme;
@@ -12,9 +12,8 @@ import 'package:booking/theme/app_theme.dart' as admin_theme;
 // backgrounds) to match the AdminDashboard aesthetic.
 //
 // On successful login:
-//   1. Firebase Auth verifies credentials
-//   2. Firestore profile checked for role == 'admin' && isActive
-//   3. onLoginSuccess() is called → AdminAuthGate rebuilds with dashboard
+//   1. AuthService verifies credentials and profile role == 'admin' && isActive
+//   2. onLoginSuccess() is called → AdminAuthGate rebuilds with dashboard
 // ============================================================
 
 class AdminWebLoginScreen extends StatefulWidget {
@@ -54,19 +53,14 @@ class _AdminWebLoginScreenState extends State<AdminWebLoginScreen> {
     });
 
     try {
-      final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: _emailCtrl.text.trim(),
-        password: _passwordCtrl.text,
-      );
-
-      // Verify the Firestore profile to confirm admin role + isActive.
-      final profile = await AuthService.instance.fetchProfile(
-        credential.user!.uid,
+      final profile = await AuthService.instance.login(
+        _emailCtrl.text.trim(),
+        _passwordCtrl.text,
       );
 
       if (profile.role != UserRole.admin || !profile.isActive) {
         // Signed in but not an admin — sign out and deny.
-        await FirebaseAuth.instance.signOut();
+        await AuthService.instance.logout();
         if (mounted) {
           setState(() {
             _errorMessage =
@@ -78,24 +72,22 @@ class _AdminWebLoginScreenState extends State<AdminWebLoginScreen> {
 
       // Admin verified — notify AdminAuthGate to rebuild with dashboard.
       widget.onLoginSuccess();
-    } on FirebaseAuthException catch (e) {
-      debugPrint(
-        'Admin Firebase Authentication sign-in failed: '
-        'code=${e.code}, message=${e.message ?? ''}',
-      );
+    } on AuthException catch (e) {
       if (mounted) {
-        setState(
-          () => _errorMessage = AuthService.mapFirebaseAuthError(e.code),
-        );
+        setState(() => _errorMessage = AuthService.mapSupabaseAuthError(e));
+      }
+    } on PostgrestException catch (e) {
+      await AuthService.instance.logout();
+      if (mounted) {
+        setState(() => _errorMessage = AuthService.mapPostgrestError(e));
       }
     } on AuthAppException catch (e) {
-      await FirebaseAuth.instance.signOut();
+      await AuthService.instance.logout();
       if (mounted) setState(() => _errorMessage = e.userMessage);
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         setState(
-          () =>
-              _errorMessage = 'An unexpected error occurred. Please try again.',
+          () => _errorMessage = 'Sign-in failed: $e',
         );
       }
     } finally {

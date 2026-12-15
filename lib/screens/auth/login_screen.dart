@@ -1,8 +1,7 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:booking/core/theme/app_theme.dart';
 import 'package:booking/core/constants/app_constants.dart';
 import 'package:booking/navigation/app_router.dart';
@@ -15,8 +14,7 @@ import 'package:booking/screens/auth/auth_widgets.dart';
 //
 // Features:
 //   - Email / Password sign-in
-//   - "Remember Me" saves email to SharedPreferences (email pre-fill only;
-//     Firebase session persists independently of this checkbox)
+//   - "Remember Me" saves email to SharedPreferences (email pre-fill only)
 //   - Forgot Password sheet (ForgotPasswordSheet from auth_widgets.dart)
 //   - Role-based navigation after successful login (via AuthService)
 //   - Animated error banner
@@ -126,24 +124,20 @@ class _LoginScreenState extends State<LoginScreen>
             arguments: profile.assignedTheater,
           );
         case UserRole.admin:
-          await _openAdminDashboardExternally();
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            AppRouter.admin,
+            (r) => false,
+          );
       }
-    } on FirebaseAuthException catch (e) {
-      _showError(AuthService.mapFirebaseAuthError(e.code));
-    } on AccountDisabledException catch (e) {
-      _showError(e.userMessage);
-    } on ProfileNotFoundException catch (e) {
-      _showError(e.userMessage);
-    } on NoTheaterAssignedException catch (e) {
-      _showError(e.userMessage);
-    } on InvalidRoleException catch (e) {
-      _showError(e.userMessage);
-    } on ProfileFetchException catch (e) {
-      _showError(e.userMessage);
+    } on AuthException catch (e) {
+      _showError(AuthService.mapSupabaseAuthError(e));
+    } on PostgrestException catch (e) {
+      _showError(AuthService.mapPostgrestError(e));
     } on AuthAppException catch (e) {
       _showError(e.userMessage);
-    } catch (_) {
-      _showError('An unexpected error occurred. Please try again.');
+    } catch (e) {
+      _showError('Sign-in failed: $e');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -151,43 +145,6 @@ class _LoginScreenState extends State<LoginScreen>
 
   void _showError(String msg) {
     if (mounted) setState(() => _errorMessage = msg);
-  }
-
-  Future<void> _openAdminDashboardExternally() async {
-    var launched = false;
-    try {
-      launched = await launchUrl(
-        Uri.parse('https://movies-admin.netlify.app/'),
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (error) {
-      debugPrint('Admin dashboard browser launch failed: $error');
-    }
-
-    // The Android app should remain on its login screen after opening the web
-    // dashboard, with no cached Admin session or blank Admin route underneath.
-    try {
-      await AuthService.instance.logout();
-    } catch (error) {
-      debugPrint('Admin session cleanup failed (${error.runtimeType}).');
-    }
-
-    if (!mounted) return;
-    if (!launched) {
-      _showError(
-        'Could not open the Admin Dashboard in your browser. '
-        'Please open https://movies-admin.netlify.app/ manually.',
-      );
-      return;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Admin Dashboard opened in your browser. Sign in there to continue.',
-        ),
-      ),
-    );
   }
 
   void _openForgotPassword() {

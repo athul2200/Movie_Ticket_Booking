@@ -12,7 +12,8 @@ uses the project's publishable key only. Never put a Supabase secret or
 
    ```powershell
    supabase login
-   supabase link --project-ref fsxowmhwbwhdscbczdqn
+   supabase link --project-ref jknxgdrgffxnfwsjbiye
+   supabase config push
    supabase db push
    ```
 
@@ -31,7 +32,8 @@ uses the project's publishable key only. Never put a Supabase secret or
    separate. The callable adds `role=authenticated` after checking the
    Firestore profile. Regular users can receive only `movixRole=user`.
 4. For existing Admin/Owner accounts, run the existing privileged account
-   provisioning tool once so its new `role=authenticated` claim is applied.
+   provisioning tool once so its `role=authenticated` and `movixActive=true`
+   claims are applied along with their existing role and theater claims.
    Existing regular users receive that claim at their next successful login.
 5. Launch/build Flutter with the local ignored key file:
 

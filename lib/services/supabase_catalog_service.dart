@@ -6,7 +6,6 @@ import 'package:booking/models/movie_model.dart';
 import 'package:booking/models/seat_row_model.dart';
 import 'package:booking/models/theater_model.dart';
 import 'package:booking/services/auth_service.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -41,10 +40,118 @@ class SupabaseCatalogService {
     if (!profile.isActive) {
       throw StateError('An active Movix profile is required.');
     }
-    await _importLegacyCacheOnce(profile);
-    _clearCatalogCache();
+    try {
+      await _importLegacyCacheOnce(profile);
+    } catch (error, stackTrace) {
+      debugPrint('[SupabaseCatalog] Legacy import skipped: $error\n$stackTrace');
+    }
     await _loadRemote();
     await _watchCatalog();
+  }
+
+  /// Fetches movies owned by [ownerId] directly from Supabase `movies`,
+  /// along with cast and schedules for [theaterId], updating the shared cache.
+  Future<List<MovieModel>> fetchOwnerMovies({
+    required String ownerId,
+    required String theaterId,
+  }) async {
+    if (ownerId.trim().isEmpty) {
+      throw StateError('A logged-in owner account is required.');
+    }
+    final results = await Future.wait([
+      _client
+          .from('movies')
+          .select()
+          .eq('owner_id', ownerId)
+          .order('created_at', ascending: false),
+      _client
+          .from('movie_cast')
+          .select()
+          .eq('theater_id', theaterId)
+          .order('sort_order'),
+      _client
+          .from('show_schedules')
+          .select()
+          .eq('theater_id', theaterId),
+    ]);
+
+    final movieRows = _asRows(results[0]);
+    final castRows = _asRows(results[1]);
+    final scheduleRows = _asRows(results[2]);
+
+    final ownerMovies = <MovieModel>[];
+    final titleByCompositeId = <String, String>{};
+    for (final row in movieRows) {
+      final rowTheater = _string(row['theater_id'], theaterId);
+      final movieId = _string(row['id']);
+      final title = _string(row['title']);
+      titleByCompositeId['$rowTheater/$movieId'] = title;
+      ownerMovies.add(
+        MovieModel.fromJson({
+          'id': movieId,
+          'title': title,
+          'description': _string(row['description']),
+          'genres': _strings(row['genres']),
+          'language': _string(row['language']),
+          'duration': _string(row['duration']),
+          'rating': _number(row['rating']),
+          'certification': _string(row['certification'], 'UA'),
+          'posterUrl': _string(row['poster_url']),
+          'bannerUrl': _string(row['banner_url']),
+          'trailerUrl': _string(row['trailer_url']),
+          'theaters': [rowTheater],
+          'isActive': row['is_active'] != false,
+        }),
+      );
+    }
+
+    // Merge owner movies into MockData without discarding movies from other theaters.
+    final ownerIds = ownerMovies.map((m) => m.id).toSet();
+    MockData.allMovies.removeWhere(
+      (m) =>
+          ownerIds.contains(m.id) ||
+          m.theaters.any((t) => MockData.theaterMatches(t, theaterId)),
+    );
+    MockData.allMovies.insertAll(0, ownerMovies);
+    MockData.syncFeaturedMovies();
+
+    for (final title in titleByCompositeId.values) {
+      MockData.movieCast.remove(title);
+    }
+    for (final row in castRows) {
+      final title =
+          titleByCompositeId['${_string(row['theater_id'])}/${_string(row['movie_id'])}'];
+      if (title == null) continue;
+      MockData.movieCast
+          .putIfAbsent(title, () => [])
+          .add(
+            cast_model.CastModel(
+              name: _string(row['name']),
+              role: _string(row['role'], 'ACTOR'),
+              imageUrl: _string(row['image_url']),
+            ),
+          );
+    }
+
+    for (final dateMap in MockData.movieSchedules.values) {
+      for (final theaterMap in dateMap.values) {
+        theaterMap.remove(theaterId);
+      }
+    }
+    for (final row in scheduleRows) {
+      final movieTitle =
+          titleByCompositeId['${_string(row['theater_id'])}/${_string(row['movie_id'])}'];
+      if (movieTitle == null) continue;
+      MockData.movieSchedules
+          .putIfAbsent(movieTitle, () => {})
+          .putIfAbsent(_string(row['schedule_date']), () => {})
+          .putIfAbsent(_string(row['theater_id']), () => {})
+          .putIfAbsent(_string(row['screen_name']), () => [])
+          .add(_string(row['show_time']));
+    }
+
+    dataVersion.value++;
+    return ownerMovies;
   }
 
   /// Copies each device's old SharedPreferences catalog to Supabase once.
@@ -55,10 +162,6 @@ class SupabaseCatalogService {
     final preferences = await SharedPreferences.getInstance();
     final importKey = 'supabaseCatalogImportV1:${profile.uid}';
     if (preferences.getBool(importKey) == true) return;
-
-    if (profile.role == UserRole.admin) {
-      await _importFirestoreCatalog(profile);
-    }
 
     final targets = profile.role == UserRole.owner
         ? [profile.assignedTheater!]
@@ -214,107 +317,6 @@ class SupabaseCatalogService {
       }
     }
     await preferences.setBool(importKey, true);
-  }
-
-  /// Imports the existing Firestore theater movie subcollections and their
-  /// embedded `scheduleData` maps once, without changing/removing Firestore
-  /// documents. Existing Supabase rows win through ignoreDuplicates.
-  Future<void> _importFirestoreCatalog(UserProfile admin) async {
-    final firestoreDb = firestore.FirebaseFirestore.instance;
-    for (final theaterId in theaterIds) {
-      final ownerSnapshot = await firestoreDb
-          .collection('theaterOwners')
-          .doc(theaterId)
-          .get();
-      final assignedOwnerUid = _string(ownerSnapshot.data()?['uid']);
-      final snapshot = await firestoreDb
-          .collection('theaters')
-          .doc(theaterId)
-          .collection('movies')
-          .get();
-      for (final document in snapshot.docs) {
-        final data = document.data();
-        final id = _string(data['id'], document.id);
-        final genres = _strings(data['genres']);
-        if (genres.isEmpty && data['language'] is String) {
-          genres.add(data['language'] as String);
-        }
-        var posterUrl = _string(data['posterUrl']);
-        var bannerUrl = _string(data['bannerUrl'], posterUrl);
-        try {
-          posterUrl = await _storeImage(posterUrl, theaterId, id, 'poster');
-          bannerUrl = bannerUrl == _string(data['posterUrl'])
-              ? posterUrl
-              : await _storeImage(bannerUrl, theaterId, id, 'banner');
-        } catch (error, stackTrace) {
-          debugPrint(
-            '[SupabaseCatalog] Firestore poster import skipped for '
-            '$theaterId/$id: $error\n$stackTrace',
-          );
-          if (!posterUrl.startsWith('http')) posterUrl = '';
-          if (!bannerUrl.startsWith('http')) bannerUrl = posterUrl;
-        }
-        final movie = MovieModel(
-          id: id,
-          title: _string(data['title']),
-          description: _string(data['description']),
-          genres: genres,
-          duration: _string(data['duration']),
-          rating: _number(data['rating']),
-          certification: _string(data['certification'], 'UA'),
-          posterUrl: posterUrl,
-          bannerUrl: bannerUrl,
-          trailerUrl: _string(data['trailerUrl']),
-          theaters: [theaterId],
-          isActive: data['isActive'] != false,
-        );
-        // Older Firestore movie documents did not store an owner UID. Assign
-        // those rows to the trusted theaterOwners mapping so the authorized
-        // Owner can continue managing migrated movies under RLS.
-        final ownerUid = _string(
-          data['ownerUid'],
-          assignedOwnerUid.isNotEmpty ? assignedOwnerUid : admin.uid,
-        );
-        await _client
-            .from('movies')
-            .upsert(
-              _movieRow(movie, theaterId: theaterId, ownerUid: ownerUid),
-              onConflict: 'theater_id,id',
-              ignoreDuplicates: true,
-            );
-
-        final scheduleData = data['scheduleData'];
-        if (scheduleData is Map) {
-          final schedules = <Map<String, dynamic>>[];
-          for (final dateEntry in scheduleData.entries) {
-            if (dateEntry.value is! Map) continue;
-            for (final screenEntry in (dateEntry.value as Map).entries) {
-              if (screenEntry.value is! List) continue;
-              for (final time in screenEntry.value as List) {
-                schedules.add({
-                  'theater_id': theaterId,
-                  'movie_id': id,
-                  'schedule_date': dateEntry.key.toString(),
-                  'screen_name': screenEntry.key.toString(),
-                  'show_time': time.toString(),
-                  'owner_uid': ownerUid,
-                });
-              }
-            }
-          }
-          if (schedules.isNotEmpty) {
-            await _client
-                .from('show_schedules')
-                .upsert(
-                  schedules,
-                  onConflict:
-                      'theater_id,movie_id,schedule_date,screen_name,show_time',
-                  ignoreDuplicates: true,
-                );
-          }
-        }
-      }
-    }
   }
 
   Future<void> _loadRemote() async {
@@ -508,11 +510,20 @@ class SupabaseCatalogService {
     required String theaterId,
   }) async {
     _requireOwnerTheater(theaterId);
-    await _client.from('movies').delete().match({
-      'theater_id': theaterId,
-      'id': movieId,
-      'owner_uid': _uid,
-    });
+    final deleted = await _client
+        .from('movies')
+        .delete()
+        .match({
+          'theater_id': theaterId,
+          'id': movieId,
+          'owner_id': _uid,
+        })
+        .select('id');
+    if (deleted.isEmpty) {
+      throw StateError(
+        'Movie could not be deleted (not found or permission denied by RLS).',
+      );
+    }
     try {
       final prefix = '$theaterId/$movieId';
       final objects = await _client.storage
@@ -547,7 +558,7 @@ class SupabaseCatalogService {
     for (final theaterId in movie.theaters.where(theaterIds.contains)) {
       final current = await _client
           .from('movies')
-          .select('owner_uid')
+          .select('owner_id, owner_uid')
           .eq('theater_id', theaterId)
           .eq('id', movie.id)
           .maybeSingle();
@@ -572,7 +583,10 @@ class SupabaseCatalogService {
             _movieRow(
               saved,
               theaterId: theaterId,
-              ownerUid: _string(current?['owner_uid'], _uid),
+              ownerUid: _string(
+                current?['owner_id'],
+                _string(current?['owner_uid'], _uid),
+              ),
             ),
             onConflict: 'theater_id,id',
           );
@@ -667,7 +681,7 @@ class SupabaseCatalogService {
   }
 
   /// Saves the signed-in regular user's rating for a movie. The database
-  /// enforces the role and Firebase UID through RLS; upsert keeps one rating
+  /// enforces the role and user UID through RLS; upsert keeps one rating
   /// per user and movie title.
   Future<void> saveMovieRating(String movieTitle, double rating) async {
     final profile = AuthService.instance.cachedProfile;
@@ -711,11 +725,11 @@ class SupabaseCatalogService {
   }
 
   String get _uid {
-    final user = AuthService.instance.currentUser;
-    if (user == null) {
-      throw StateError('A Firebase-authenticated user is required.');
+    final uid = AuthService.instance.currentUserId;
+    if (uid == null || uid.isEmpty) {
+      throw StateError('An authenticated user is required.');
     }
-    return user.uid;
+    return uid;
   }
 
   Map<String, dynamic> _movieRow(
@@ -737,6 +751,7 @@ class SupabaseCatalogService {
     'trailer_url': movie.trailerUrl,
     'is_active': movie.isActive,
     'owner_uid': ownerUid,
+    'owner_id': ownerUid,
   };
 
   Future<void> _saveCast(MovieModel movie, String theaterId, String uid) async {
@@ -765,6 +780,7 @@ class SupabaseCatalogService {
         ),
         'sort_order': index,
         'owner_uid': uid,
+        'owner_id': uid,
       });
     }
     await _client.from('movie_cast').insert(rows);
@@ -778,20 +794,32 @@ class SupabaseCatalogService {
   ) async {
     final marker = '/storage/v1/object/public/$mediaBucket/';
     if (path.contains(marker)) return path;
-    final bytes = await _readImage(path);
-    final extension = _imageExtension(path);
-    final objectPath = '$theaterId/$movieId/$imageName.$extension';
-    await _client.storage
-        .from(mediaBucket)
-        .uploadBinary(
-          objectPath,
-          bytes,
-          fileOptions: FileOptions(
-            contentType: _contentType(extension),
-            upsert: true,
-          ),
+    final isRemoteUrl =
+        path.startsWith('http://') || path.startsWith('https://');
+    try {
+      final bytes = await _readImage(path);
+      final extension = _imageExtension(path);
+      final objectPath = '$theaterId/$movieId/$imageName.$extension';
+      await _client.storage
+          .from(mediaBucket)
+          .uploadBinary(
+            objectPath,
+            bytes,
+            fileOptions: FileOptions(
+              contentType: _contentType(extension),
+              upsert: true,
+            ),
+          );
+      return _client.storage.from(mediaBucket).getPublicUrl(objectPath);
+    } catch (error) {
+      if (isRemoteUrl) {
+        debugPrint(
+          '[SupabaseCatalog] Using external image URL directly after mirror skip: $error',
         );
-    return _client.storage.from(mediaBucket).getPublicUrl(objectPath);
+        return path;
+      }
+      rethrow;
+    }
   }
 
   Future<Uint8List> _readImage(String source) async {

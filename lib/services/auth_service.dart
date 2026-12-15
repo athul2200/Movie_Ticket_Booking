@@ -1,125 +1,31 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:async';
+
+import 'package:booking/core/config/supabase_config.dart';
 import 'package:flutter/material.dart';
-import 'package:booking/services/supabase_auth_bridge.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 // ============================================================
-// Auth Service — Firebase Authentication + Firestore profile
-// Implements Plan v6 strict role resolution:
+// Auth Service — Supabase Authentication + public.profiles roles
+// Role routing:
 //   user  → /home
-//   owner → /owner (with non-empty assignedTheater)
+//   owner → /owner (requires valid assignedTheater)
 //   admin → /admin
-// Any missing/invalid field → signOut + denial
 // ============================================================
 
-// ── Global navigator key ──────────────────────────────────────────────────────
-// Used by AuthService for app-resume revalidation navigation without context.
-// Passed to MaterialApp.navigatorKey in main.dart.
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
-// ── Role enum ─────────────────────────────────────────────────────────────────
 enum UserRole { user, owner, admin }
 
-enum ProfileActiveState { active, inactive, invalid }
-
-ProfileActiveState classifyProfileActiveState(Object? value) {
-  if (value == true) return ProfileActiveState.active;
-  if (value == false) return ProfileActiveState.inactive;
-  return ProfileActiveState.invalid;
-}
-
-enum ProfileRoleIssue {
-  missingRole,
-  unsupportedRole,
-  conflictingUserClaim,
-  missingAdminClaim,
-  missingOwnerClaim,
-  missingOrUnsupportedTheater,
-  theaterClaimMismatch,
-}
-
-class ProfileRoleResolution {
-  final UserRole? role;
-  final String? assignedTheater;
-  final ProfileRoleIssue? issue;
-
-  const ProfileRoleResolution._({this.role, this.assignedTheater, this.issue});
-
-  const ProfileRoleResolution.valid(UserRole role, {String? assignedTheater})
-    : this._(role: role, assignedTheater: assignedTheater);
-
-  const ProfileRoleResolution.invalid(ProfileRoleIssue issue)
-    : this._(issue: issue);
-
-  bool get isValid => issue == null;
-}
-
-/// Resolves authorization using the protected profile role plus trusted Auth
-/// claims. Optional profile display fields are intentionally not role gates.
-ProfileRoleResolution resolveProfileRole(
-  Map<String, dynamic> profile,
-  Map<String, dynamic> claims,
-) {
-  final roleValue = profile['role'];
-  if (roleValue is! String) {
-    return const ProfileRoleResolution.invalid(ProfileRoleIssue.missingRole);
-  }
-
-  final claimedRole = claims['movixRole'];
-  switch (roleValue) {
-    case 'user':
-      if (claimedRole != null && claimedRole != 'user') {
-        return const ProfileRoleResolution.invalid(
-          ProfileRoleIssue.conflictingUserClaim,
-        );
-      }
-      return const ProfileRoleResolution.valid(UserRole.user);
-    case 'admin':
-      if (claimedRole != 'admin') {
-        return const ProfileRoleResolution.invalid(
-          ProfileRoleIssue.missingAdminClaim,
-        );
-      }
-      return const ProfileRoleResolution.valid(UserRole.admin);
-    case 'owner':
-      if (claimedRole != 'owner') {
-        return const ProfileRoleResolution.invalid(
-          ProfileRoleIssue.missingOwnerClaim,
-        );
-      }
-      final theater = profile['assignedTheater'];
-      if (theater is! String || !movixTheaterIds.contains(theater)) {
-        return const ProfileRoleResolution.invalid(
-          ProfileRoleIssue.missingOrUnsupportedTheater,
-        );
-      }
-      if (claims['theaterId'] != theater) {
-        return const ProfileRoleResolution.invalid(
-          ProfileRoleIssue.theaterClaimMismatch,
-        );
-      }
-      return ProfileRoleResolution.valid(
-        UserRole.owner,
-        assignedTheater: theater,
-      );
-    default:
-      return const ProfileRoleResolution.invalid(
-        ProfileRoleIssue.unsupportedRole,
-      );
-  }
-}
-
-/// Canonical theater keys already used by MockData and the Owner module.
+/// Canonical theater keys used by MockData and the Owner module.
 const Set<String> movixTheaterIds = {'Kairali', 'Nila'};
 
-// ── UserProfile ───────────────────────────────────────────────────────────────
 class UserProfile {
   final String uid;
   final String email;
   final String displayName;
   final String phoneNumber;
   final UserRole role;
-  final String? assignedTheater; // non-null only for role == owner
+  final String? assignedTheater; // non-null for role == owner
   final bool isActive;
 
   const UserProfile({
@@ -131,10 +37,61 @@ class UserProfile {
     required this.isActive,
     this.assignedTheater,
   });
+
+  factory UserProfile.fromProfileRow(
+    Map<String, dynamic> data, {
+    String? expectedUid,
+  }) {
+    final rowId = (data['id'] as String?)?.trim() ?? expectedUid ?? '';
+    if (rowId.isEmpty || (expectedUid != null && rowId != expectedUid)) {
+      throw const InvalidRoleException();
+    }
+
+    final activeValue = data['is_active'];
+    if (activeValue == false) {
+      throw const AccountDisabledException();
+    }
+    if (activeValue != true) {
+      throw const InvalidProfileException();
+    }
+
+    final roleValue = data['role'];
+    final UserRole role;
+    String? assignedTheater;
+
+    switch (roleValue) {
+      case 'user':
+        role = UserRole.user;
+        break;
+      case 'admin':
+        role = UserRole.admin;
+        break;
+      case 'owner':
+        role = UserRole.owner;
+        final theater = (data['assigned_theater'] as String?)?.trim();
+        if (theater == null ||
+            theater.isEmpty ||
+            !movixTheaterIds.contains(theater)) {
+          throw const NoTheaterAssignedException();
+        }
+        assignedTheater = theater;
+        break;
+      default:
+        throw const InvalidRoleException();
+    }
+
+    return UserProfile(
+      uid: rowId,
+      email: (data['email'] as String?) ?? '',
+      displayName: (data['display_name'] as String?) ?? '',
+      phoneNumber: (data['phone_number'] as String?) ?? '',
+      role: role,
+      isActive: true,
+      assignedTheater: assignedTheater,
+    );
+  }
 }
 
-// ── Custom exception hierarchy ────────────────────────────────────────────────
-// Each exception carries a user-facing message shown directly in the UI.
 abstract class AuthAppException implements Exception {
   final String userMessage;
   const AuthAppException(this.userMessage);
@@ -142,9 +99,22 @@ abstract class AuthAppException implements Exception {
   String toString() => userMessage;
 }
 
+class AuthServiceException extends AuthAppException {
+  const AuthServiceException(super.userMessage);
+}
+
+class EmailVerificationRequiredException extends AuthAppException {
+  const EmailVerificationRequiredException([
+    super.userMessage =
+        'Account created! Please verify your email address, then sign in.',
+  ]);
+}
+
 class ProfileNotFoundException extends AuthAppException {
   const ProfileNotFoundException()
-    : super('Account profile not found. Please contact support.');
+    : super(
+        'Account profile not found in database. Ensure the profiles table migration is applied.',
+      );
 }
 
 class AccountDisabledException extends AuthAppException {
@@ -155,49 +125,54 @@ class AccountDisabledException extends AuthAppException {
 class InvalidProfileException extends AuthAppException {
   const InvalidProfileException()
     : super(
-        'The account profile is incomplete: isActive must be a Boolean true value. Please contact support.',
+        'The account profile is incomplete (is_active is missing). Please contact support.',
       );
 }
 
 class InvalidRoleException extends AuthAppException {
   const InvalidRoleException()
-    : super('Account configuration error. Please contact support.');
+    : super('Account role configuration error. Please contact support.');
 }
 
 class NoTheaterAssignedException extends AuthAppException {
   const NoTheaterAssignedException()
     : super(
-        'No theater has been assigned to this account. Please contact support.',
+        'No valid theater (Kairali or Nila) is assigned to this owner profile. Set assigned_theater in Supabase profiles.',
       );
 }
 
 class ProfileFetchException extends AuthAppException {
-  const ProfileFetchException()
-    : super('Unable to verify your account. Please try again.');
+  const ProfileFetchException([
+    super.userMessage = 'Unable to verify your account. Please try again.',
+  ]);
 }
 
-// ── AuthService ───────────────────────────────────────────────────────────────
 class AuthService with WidgetsBindingObserver {
-  // Singleton
   AuthService._();
   static final AuthService instance = AuthService._();
 
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
-
-  /// Last successfully fetched profile; cleared on logout or any denial.
   UserProfile? _cachedProfile;
   UserProfile? get cachedProfile => _cachedProfile;
 
-  bool get isLoggedIn => _auth.currentUser != null;
-  User? get currentUser => _auth.currentUser;
+  SupabaseClient get _client {
+    if (!SupabaseConfig.initialized) {
+      throw AuthServiceException(
+        SupabaseConfig.lastInitError != null
+            ? 'Supabase could not initialize: ${SupabaseConfig.lastInitError}'
+            : 'Supabase is not initialized. Check your connection and try again.',
+      );
+    }
+    return Supabase.instance.client;
+  }
 
-  // ── Lifecycle observer ───────────────────────────────────────────────────
+  bool get isLoggedIn =>
+      SupabaseConfig.initialized && _client.auth.currentSession != null;
 
-  /// Call once after Firebase.initializeApp() in main().
+  String? get currentUserId =>
+      SupabaseConfig.initialized ? _client.auth.currentUser?.id : null;
+
   void startObserving() => WidgetsBinding.instance.addObserver(this);
 
-  /// Called automatically during logout.
   void _stopObserving() => WidgetsBinding.instance.removeObserver(this);
 
   @override
@@ -207,18 +182,15 @@ class AuthService with WidgetsBindingObserver {
     }
   }
 
-  /// Re-fetches the Firestore profile when the app returns to the foreground.
-  /// If the profile is invalid (disabled, deleted, etc.), signs out and
-  /// navigates to /login using the global navigator key.
   Future<void> _revalidateOnResume() async {
+    final uid = currentUserId;
+    if (uid == null) return;
     try {
-      final user = _auth.currentUser;
-      if (user == null) return;
-      final profile = await fetchProfile(user.uid);
+      final profile = await fetchProfile(uid);
       _cachedProfile = profile;
     } catch (_) {
       _cachedProfile = null;
-      await _auth.signOut();
+      await _safeSignOut();
       appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
         '/login',
         (r) => false,
@@ -226,355 +198,218 @@ class AuthService with WidgetsBindingObserver {
     }
   }
 
-  // ── Public API ────────────────────────────────────────────────────────────
-
-  /// Signs in with email and password.
-  /// Returns the validated [UserProfile].
-  /// Throws [FirebaseAuthException] for auth errors,
-  /// or an [AuthAppException] subclass for profile/role errors.
   Future<UserProfile> login(String email, String password) async {
-    late final UserCredential credential;
+    final AuthResponse response;
     try {
-      credential = await _auth.signInWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
-    } on FirebaseAuthException catch (e) {
-      debugPrint(
-        'Firebase Authentication sign-in failed: '
-        'code=${e.code}, message=${e.message ?? ''}',
-      );
+      response = await _client.auth
+          .signInWithPassword(email: email.trim(), password: password)
+          .timeout(const Duration(seconds: 15));
+    } on AuthException catch (e) {
+      debugPrint('Supabase sign-in failed: ${e.message}');
       rethrow;
+    } on TimeoutException {
+      throw const AuthServiceException(
+        'Sign-in timed out. Check your internet connection and try again.',
+      );
     }
+
+    final user = response.user;
+    if (user == null) {
+      throw const AuthServiceException(
+        'Sign-in did not return an authenticated user.',
+      );
+    }
+
     try {
-      final profile = await fetchProfile(credential.user!.uid);
+      final profile = await fetchProfile(user.id);
       _cachedProfile = profile;
       return profile;
     } catch (_) {
       _cachedProfile = null;
-      await _auth.signOut();
+      await _safeSignOut();
       rethrow;
     }
   }
 
-  /// Registers a new user account.
-  /// - role is hardcoded to 'user' — never sourced from input.
-  /// - If Firestore write fails after Auth creation, the Auth account is
-  ///   deleted to prevent orphaned accounts.
   Future<UserProfile> registerUser({
     required String name,
     required String email,
     required String phoneNumber,
     required String password,
   }) async {
-    UserCredential? credential;
-    var registrationStage = 'Firebase Authentication account creation';
+    final trimmedName = name.trim();
+    final trimmedEmail = email.trim();
+    final trimmedPhone = phoneNumber.trim();
+
+    final AuthResponse response;
     try {
-      credential = await _auth.createUserWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
+      response = await _client.auth
+          .signUp(
+            email: trimmedEmail,
+            password: password,
+            data: {'display_name': trimmedName, 'phone_number': trimmedPhone},
+          )
+          .timeout(const Duration(seconds: 15));
+    } on AuthException catch (e) {
+      debugPrint('Supabase sign-up failed: ${e.message}');
+      rethrow;
+    } on TimeoutException {
+      throw const AuthServiceException(
+        'Sign-up timed out. Check your internet connection and try again.',
       );
+    }
 
-      registrationStage = 'Firebase Authentication display-name update';
-      await credential.user!.updateDisplayName(name.trim());
+    final user = response.user;
+    if (user == null) {
+      throw const AuthServiceException(
+        'Registration did not return a user account. Please try again.',
+      );
+    }
 
-      registrationStage = 'Firestore user-profile write';
-      await _db.collection('users').doc(credential.user!.uid).set({
-        'role': 'user',
-        'email': email.trim(),
-        'displayName': name.trim(),
-        'phoneNumber': phoneNumber.trim(),
-        'assignedTheater': null,
-        'createdAt': FieldValue.serverTimestamp(),
-        'isActive': true,
-      });
+    // When Supabase email confirmation is enabled, session is null until verified.
+    if (response.session == null) {
+      throw const EmailVerificationRequiredException();
+    }
 
-      registrationStage = 'Firestore user-profile verification';
-      final profile = await fetchProfile(credential.user!.uid);
+    try {
+      // Ensure a profile row exists even if the auth trigger wasn't run yet.
+      final existing = await _client
+          .from('profiles')
+          .select()
+          .eq('id', user.id)
+          .maybeSingle();
+
+      if (existing == null) {
+        await _client.from('profiles').insert({
+          'id': user.id,
+          'email': trimmedEmail,
+          'display_name': trimmedName,
+          'phone_number': trimmedPhone,
+          'role': 'user',
+          'assigned_theater': null,
+          'is_active': true,
+        });
+      }
+
+      final profile = await fetchProfile(user.id);
       _cachedProfile = profile;
       return profile;
-    } catch (e, stackTrace) {
-      final profileWriteContext =
-          registrationStage == 'Firestore user-profile write'
-          ? ' path=/users/{auth.uid}, '
-                'authenticatedUidMatchesDocument=${credential != null && _auth.currentUser?.uid == credential.user?.uid}'
-          : '';
-      if (e is FirebaseAuthException) {
-        debugPrint(
-          'Registration failed during $registrationStage$profileWriteContext: '
-          'FirebaseAuthException code=${e.code}, message=${e.message ?? ''}',
-        );
-      } else if (e is FirebaseException) {
-        debugPrint(
-          'Registration failed during $registrationStage$profileWriteContext: '
-          '${e.plugin} FirebaseException code=${e.code}, '
-          'message=${e.message ?? ''}',
-        );
-      } else {
-        debugPrint(
-          'Registration failed during $registrationStage '
-          '(${e.runtimeType}): $e\n$stackTrace',
-        );
-      }
-      if (e is! FirebaseAuthException && credential != null) {
-        try {
-          await credential.user?.delete();
-        } catch (cleanupError, cleanupStackTrace) {
-          debugPrint(
-            'Registration cleanup failed after $registrationStage '
-            '(${cleanupError.runtimeType}): $cleanupError\n'
-            '$cleanupStackTrace',
-          );
-        }
-      }
-      if (e is FirebaseAuthException &&
-          e.code == 'email-already-in-use' &&
-          credential == null) {
-        return _recoverOrphanedRegistration(
-          name: name,
-          email: email,
-          phoneNumber: phoneNumber,
-          password: password,
-          duplicateAccountError: e,
-        );
-      }
+    } catch (e) {
+      _cachedProfile = null;
+      await _safeSignOut();
       rethrow;
     }
   }
 
-  /// Repairs an Auth account left behind if profile rollback failed earlier.
-  /// Existing profiles are never overwritten, and recovered profiles always
-  /// receive the ordinary `user` role.
-  Future<UserProfile> _recoverOrphanedRegistration({
-    required String name,
-    required String email,
-    required String phoneNumber,
-    required String password,
-    required FirebaseAuthException duplicateAccountError,
-  }) async {
-    late final User user;
-    try {
-      final credential = await _auth.signInWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
-      user = credential.user!;
-    } on FirebaseAuthException {
-      throw duplicateAccountError;
-    }
-
-    try {
-      final profileRef = _db.collection('users').doc(user.uid);
-      final existingProfile = await profileRef.get();
-      if (existingProfile.exists) {
-        await _auth.signOut();
-        throw duplicateAccountError;
-      }
-
-      await user.updateDisplayName(name.trim());
-      await profileRef.set({
-        'role': 'user',
-        'email': user.email ?? email.trim(),
-        'displayName': name.trim(),
-        'phoneNumber': phoneNumber.trim(),
-        'assignedTheater': null,
-        'createdAt': FieldValue.serverTimestamp(),
-        'isActive': true,
-      });
-
-      final profile = await fetchProfile(user.uid);
-      _cachedProfile = profile;
-      return profile;
-    } catch (e, stackTrace) {
-      if (_auth.currentUser?.uid == user.uid) {
-        try {
-          await _auth.signOut();
-        } catch (signOutError) {
-          debugPrint(
-            'Orphaned registration recovery sign-out failed '
-            '(${signOutError.runtimeType}).',
-          );
-        }
-      }
-      if (e is FirebaseException) {
-        debugPrint(
-          'Orphaned profile recovery failed: ${e.plugin} '
-          'code=${e.code}, message=${e.message ?? ''}',
-        );
-      } else if (e is! FirebaseAuthException) {
-        debugPrint(
-          'Orphaned profile recovery failed '
-          '(${e.runtimeType}): $e\n$stackTrace',
-        );
-      }
-      rethrow;
-    }
-  }
-
-  /// Fetches and validates the Firestore profile for [uid].
-  /// Throws an [AuthAppException] subclass for every invalid state.
-  /// Never defaults to a fallback role.
   Future<UserProfile> fetchProfile(String uid) async {
-    late DocumentSnapshot<Map<String, dynamic>> doc;
+    final Map<String, dynamic>? row;
     try {
-      doc = await _db
-          .collection('users')
-          .doc(uid)
-          .get()
+      row = await _client
+          .from('profiles')
+          .select()
+          .eq('id', uid)
+          .maybeSingle()
           .timeout(const Duration(seconds: 10));
-    } on FirebaseException catch (e, stackTrace) {
+    } on PostgrestException catch (e, stackTrace) {
       debugPrint(
-        'Firestore user-profile read failed: ${e.plugin} '
-        'code=${e.code}, message=${e.message ?? ''}\n$stackTrace',
+        'Supabase profile read failed: code=${e.code}, message=${e.message}\n$stackTrace',
       );
-      throw const ProfileFetchException();
+      throw ProfileFetchException(mapPostgrestError(e));
+    } on TimeoutException {
+      throw const ProfileFetchException(
+        'Timed out while loading your profile. Check your connection and try again.',
+      );
     } catch (e, stackTrace) {
-      debugPrint(
-        'User-profile read failed (${e.runtimeType}): $e\n$stackTrace',
-      );
+      debugPrint('Profile read failed (${e.runtimeType}): $e\n$stackTrace');
       throw const ProfileFetchException();
     }
 
-    if (!doc.exists || doc.data() == null) {
-      debugPrint(
-        'Profile authorization failed: uid=$uid, reason=Firestore profile missing at /users/$uid.',
-      );
+    if (row == null) {
+      debugPrint('Profile missing for uid=$uid in public.profiles.');
       throw const ProfileNotFoundException();
     }
 
-    final data = doc.data()!;
-
-    final signedInUser = _auth.currentUser;
-    if (signedInUser == null || signedInUser.uid != uid) {
-      debugPrint(
-        'Profile authorization failed: requestedUid=$uid, '
-        'reason=current Firebase Auth UID is missing or does not match.',
-      );
-      throw const InvalidRoleException();
-    }
-    final Map<String, dynamic> claims;
-    try {
-      // Force refresh so newly provisioned or revoked custom claims take
-      // effect before role-based navigation.
-      claims = (await signedInUser.getIdTokenResult(true)).claims ?? {};
-    } on FirebaseAuthException catch (e, stackTrace) {
-      debugPrint(
-        'Firebase role-claim read failed: code=${e.code}, '
-        'message=${e.message ?? ''}\n$stackTrace',
-      );
-      throw const ProfileFetchException();
-    } catch (e, stackTrace) {
-      debugPrint(
-        'Firebase role-claim read failed: exception=${e.runtimeType}, '
-        'message=$e\n$stackTrace',
-      );
-      throw const ProfileFetchException();
-    }
-
-    // Only an explicit false profile flag means app-level deactivation.
-    // Missing or malformed data is a profile configuration error, not a
-    // disabled account and not Firebase Authentication's user-disabled code.
-    final profileActiveState = classifyProfileActiveState(data['isActive']);
-    if (profileActiveState == ProfileActiveState.inactive) {
-      debugPrint(
-        'Profile authorization denied: uid=$uid, reason=Firestore /users/$uid '
-        'has isActive=false; Firebase Auth sign-in succeeded.',
-      );
-      throw const AccountDisabledException();
-    }
-    if (profileActiveState == ProfileActiveState.invalid) {
-      debugPrint(
-        'Profile authorization failed: uid=$uid, '
-        'reason=Firestore isActive missing or invalid '
-        '(type=${data['isActive']?.runtimeType ?? 'null'}).',
-      );
-      throw const InvalidProfileException();
-    }
-    const isActive = true;
-
-    // Supabase uses the separate Firebase `role=authenticated` claim for its
-    // Postgres API role. This does not change or grant Movix Admin/Owner roles.
-    await SupabaseAuthBridge.instance.ensureAccessClaims();
-
-    // Role requirements differ intentionally: Admin does not need Owner or
-    // regular-user profile fields; Owner needs an assigned theater matching
-    // the trusted token claim; regular users may not carry privileged claims.
-    final resolution = resolveProfileRole(data, claims);
-    if (!resolution.isValid) {
-      debugPrint(
-        'Profile authorization failed: uid=$uid, '
-        'reason=role validation issue ${resolution.issue}; '
-        'profileRole=${data['role']}, claimRole=${claims['movixRole']}, '
-        'assignedTheater=${data['assignedTheater']}, '
-        'claimTheaterId=${claims['theaterId']}.',
-      );
-      if (resolution.issue == ProfileRoleIssue.missingOrUnsupportedTheater) {
-        throw const NoTheaterAssignedException();
-      }
-      throw const InvalidRoleException();
-    }
-    final role = resolution.role!;
-    final assignedTheater = resolution.assignedTheater;
-
-    return UserProfile(
-      uid: uid,
-      email: (data['email'] as String?) ?? '',
-      displayName: (data['displayName'] as String?) ?? '',
-      phoneNumber: (data['phoneNumber'] as String?) ?? '',
-      role: role,
-      isActive: isActive,
-      assignedTheater: assignedTheater,
-    );
+    final profile = UserProfile.fromProfileRow(row, expectedUid: uid);
+    _cachedProfile = profile;
+    return profile;
   }
 
-  /// Sends a password-reset email via Firebase Authentication.
   Future<void> sendPasswordReset(String email) async {
-    await _auth.sendPasswordResetEmail(email: email.trim());
+    try {
+      await _client.auth
+          .resetPasswordForEmail(email.trim())
+          .timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw const AuthServiceException(
+        'Password reset request timed out. Please try again.',
+      );
+    }
   }
 
-  /// Signs out, clears the cached profile, and stops lifecycle observation.
   Future<void> logout() async {
     _cachedProfile = null;
     _stopObserving();
-    await _auth.signOut();
-    // Re-register observer so the next login session is observed.
+    await _safeSignOut();
     startObserving();
   }
 
-  // ── Firebase error code → user-facing message ─────────────────────────────
-  /// Handles both modern SDK ('invalid-credential') and older SDK codes.
-  static String mapFirebaseAuthError(String code) {
-    return switch (code) {
-      'invalid-credential' => 'Incorrect email or password.',
-      'user-not-found' => 'No account found with this email.',
-      'wrong-password' => 'Incorrect email or password.',
-      'invalid-email' => 'Please enter a valid email address.',
-      'user-disabled' =>
-        'This Firebase Authentication account is disabled. Contact support.',
-      'too-many-requests' => 'Too many attempts. Please try again later.',
-      'network-request-failed' => 'No internet connection.',
-      'email-already-in-use' => 'An account with this email already exists.',
-      'weak-password' => 'Password is too weak. Use at least 8 characters.',
-      'operation-not-allowed' =>
-        'Email and password registration is disabled. Please contact support.',
-      'configuration-not-found' =>
-        'Email and password sign-in is not configured. Please contact support.',
-      _ => 'An unexpected error occurred. Please try again.',
-    };
+  Future<void> _safeSignOut() async {
+    if (!SupabaseConfig.initialized) return;
+    try {
+      await _client.auth.signOut();
+    } catch (e) {
+      debugPrint('Supabase signOut failed: $e');
+    }
   }
 
-  /// Maps database failures that can occur after Auth account creation.
-  static String mapFirebaseDatabaseError(String code) {
-    return switch (code) {
-      'permission-denied' =>
-        'Your account was not saved because database access was denied. Please contact support.',
-      'unavailable' || 'network-request-failed' =>
-        'The account service is temporarily unavailable. Check your connection and try again.',
-      'not-found' =>
-        'The user profile database is not configured. Please contact support.',
-      'failed-precondition' =>
-        'The user profile database is not ready. Please contact support.',
-      _ => 'The user profile could not be saved. Please try again.',
-    };
+  static String mapSupabaseAuthError(AuthException error) {
+    final msg = error.message.toLowerCase();
+    final code = error.code?.toLowerCase() ?? '';
+
+    if (code == 'invalid_credentials' ||
+        msg.contains('invalid login credentials')) {
+      return 'Incorrect email or password.';
+    }
+    if (code == 'email_not_confirmed' ||
+        msg.contains('email not confirmed')) {
+      return 'Please verify your email address before signing in.';
+    }
+    if (code == 'user_already_exists' ||
+        msg.contains('already registered') ||
+        msg.contains('already exists')) {
+      return 'An account with this email already exists.';
+    }
+    if (code == 'weak_password' || msg.contains('password')) {
+      if (msg.contains('least') || msg.contains('weak')) {
+        return error.message;
+      }
+    }
+    if (code == 'over_email_send_rate_limit' ||
+        code == 'over_request_rate_limit' ||
+        error.statusCode == '429') {
+      return 'Too many attempts. Please wait a moment and try again.';
+    }
+    if (msg.contains('network') || msg.contains('socket')) {
+      return 'Network error. Please check your internet connection.';
+    }
+    return error.message.isNotEmpty
+        ? error.message
+        : 'Authentication failed. Please try again.';
+  }
+
+  static String mapPostgrestError(PostgrestException error) {
+    if (error.code == '42P01' || error.message.contains('profiles')) {
+      if (error.message.contains('does not exist') ||
+          error.message.contains('schema cache')) {
+        return 'Profiles table is not set up in Supabase yet. Run the SQL migration first.';
+      }
+    }
+    if (error.code == '42501' ||
+        error.message.toLowerCase().contains('row-level security')) {
+      return 'Database permission denied by Row Level Security policy.';
+    }
+    return error.message.isNotEmpty
+        ? error.message
+        : 'A database error occurred. Please try again.';
   }
 }
