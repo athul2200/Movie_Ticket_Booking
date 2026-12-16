@@ -248,8 +248,6 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 (c) => CastModel(
                   name: c.nameCtrl.text.trim(),
                   role: c.selectedRole,
-                  imageUrl:
-                      'https://picsum.photos/seed/${Uri.encodeComponent(c.nameCtrl.text.trim())}/200/200',
                 ),
               )
               .toList();
@@ -383,8 +381,6 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 (c) => CastModel(
                   name: c.nameCtrl.text.trim(),
                   role: c.selectedRole,
-                  imageUrl:
-                      'https://picsum.photos/seed/${Uri.encodeComponent(c.nameCtrl.text.trim())}/200/200',
                 ),
               )
               .toList();

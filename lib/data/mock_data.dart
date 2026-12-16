@@ -91,17 +91,14 @@ class MockData {
     cast_model.CastModel(
       name: 'Ethan Vance',
       role: 'ACTOR',
-      imageUrl: 'https://picsum.photos/seed/ethan/200/200',
     ),
     cast_model.CastModel(
       name: 'Clara Sol',
       role: 'ACTOR',
-      imageUrl: 'https://picsum.photos/seed/clara/200/200',
     ),
     cast_model.CastModel(
       name: 'Marc Juro',
       role: 'DIRECTOR',
-      imageUrl: 'https://picsum.photos/seed/marc/200/200',
     ),
   ];
 

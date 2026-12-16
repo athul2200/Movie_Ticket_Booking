@@ -3,6 +3,7 @@ import 'package:booking/core/theme/app_theme.dart';
 import 'package:booking/navigation/app_router.dart';
 import 'package:booking/services/auth_service.dart';
 import 'package:booking/services/network_service.dart';
+import 'package:booking/core/utils/admin_portal_launcher.dart';
 
 // ============================================================
 // Splash Screen — App startup gate
@@ -92,7 +93,23 @@ class _SplashScreenState extends State<SplashScreen>
             arguments: profile.assignedTheater,
           );
         case UserRole.admin:
-          Navigator.pushReplacementNamed(context, AppRouter.admin);
+          final opened = await launchMovixAdminPortal();
+          await AuthService.instance.logout();
+          if (!mounted) return;
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            AppRouter.login,
+            (route) => false,
+          );
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                opened
+                    ? 'Admin portal opened in your browser. Sign in there to continue.'
+                    : 'Could not open the Admin Web portal. Check your connection and try again.',
+              ),
+            ),
+          );
       }
     } catch (e) {
       // Any fetch failure or invalid profile → sign out and go to login.

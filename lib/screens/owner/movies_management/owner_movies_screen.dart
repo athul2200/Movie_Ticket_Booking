@@ -37,6 +37,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
   bool _isLoading = true;
   String? _errorMessage;
   List<MovieModel> _ownerMovies = const [];
+  int _loadRequestId = 0;
 
   @override
   void initState() {
@@ -62,9 +63,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
 
   void _onCatalogDataChanged() {
     if (!mounted) return;
-    setState(() {
-      _ownerMovies = MockData.allMovies.where(_belongsToThisTheater).toList();
-    });
+    _loadOwnerMovies(showSpinner: false);
   }
 
   @override
@@ -81,28 +80,53 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
     if (error is PostgrestException) {
       if (error.code == '42501' ||
           error.message.toLowerCase().contains('row-level security')) {
-        return 'Permission denied by Supabase RLS policy (${error.message}).';
+        return 'Permission denied by Supabase RLS policy. '
+            'code=${error.code}; message=${error.message}; '
+            'details=${error.details}; hint=${error.hint}';
       }
       if (error.code == '42703' || error.message.contains('owner_id')) {
-        return 'Database column/migration missing: ${error.message}. Run the Supabase SQL migration first.';
+        return 'Database column/migration issue. code=${error.code}; '
+            'message=${error.message}; details=${error.details}; '
+            'hint=${error.hint}';
       }
-      return error.message;
+      return 'Supabase query failed. code=${error.code}; '
+          'message=${error.message}; details=${error.details}; '
+          'hint=${error.hint}';
     }
     return error.toString();
   }
 
   Future<void> _loadOwnerMovies({bool showSpinner = true}) async {
-    final ownerId = AuthService.instance.currentUserId;
-    if (ownerId == null || ownerId.isEmpty) {
+    final requestId = ++_loadRequestId;
+    final auth = AuthService.instance;
+    final profile = auth.cachedProfile;
+    final ownerId = auth.currentUserId;
+    if (profile == null ||
+        profile.role != UserRole.owner ||
+        !profile.isActive ||
+        ownerId == null ||
+        ownerId.isEmpty ||
+        profile.uid != ownerId ||
+        profile.assignedTheater != widget.theaterName) {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
         _ownerMovies = const [];
-        _errorMessage =
-            'No authenticated owner session found. Please sign in again.';
+        _errorMessage = 'Owner session does not match this Movies screen. '
+            'screenTheater="${widget.theaterName}"; '
+            'profileRole=${profile?.role.name ?? 'missing'}; '
+            'profileTheater=${profile?.assignedTheater ?? 'missing'}; '
+            'authUserId=${ownerId == null ? 'missing' : _shortId(ownerId)}; '
+            'profileUserId=${profile == null ? 'missing' : _shortId(profile.uid)}. '
+            'Sign in again or verify the owner profile assignment.';
       });
       return;
     }
+
+    debugPrint(
+      '[OWNER_MOVIES] fetch start: theater_id="${widget.theaterName}", '
+      'owner_id="${_shortId(ownerId)}", role=${profile.role.name}',
+    );
 
     if (showSpinner && mounted) {
       setState(() {
@@ -116,32 +140,32 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
         ownerId: ownerId,
         theaterId: widget.theaterName,
       );
-      if (!mounted) return;
+      debugPrint(
+        '[OWNER_MOVIES] fetch complete: theater_id="${widget.theaterName}", '
+        'owner_id="${_shortId(ownerId)}", rows=${fetched.length}',
+      );
+      if (!mounted || requestId != _loadRequestId) return;
       setState(() {
         _ownerMovies = fetched;
         _isLoading = false;
         _errorMessage = null;
       });
     } catch (error, stackTrace) {
-      debugPrint('Owner movies load failed: $error\n$stackTrace');
-      if (!mounted) return;
+      final details = _formatLoadError(error);
+      debugPrint(
+        '[OWNER_MOVIES] fetch failed: theater_id="${widget.theaterName}", '
+        'owner_id="${_shortId(ownerId)}", $details\n$stackTrace',
+      );
+      if (!mounted || requestId != _loadRequestId) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = _formatLoadError(error);
+        _errorMessage = details;
       });
     }
   }
 
-  bool _belongsToThisTheater(MovieModel m) {
-    final isAssigned = m.theaters.any(
-      (t) => MockData.theaterMatches(t, widget.theaterName),
-    );
-    final isScheduledHere = MockData.isMovieScheduled(
-      m.title,
-      widget.theaterName,
-    );
-    return isAssigned || isScheduledHere;
-  }
+  String _shortId(String id) =>
+      id.length <= 8 ? id : '${id.substring(0, 8)}…';
 
   List<MovieModel> get _managedMovies {
     return _ownerMovies.where((m) {
@@ -326,6 +350,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.textBlack,
+                    minimumSize: const Size(0, 50),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
@@ -496,7 +521,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         totalAdded == 0
-                            ? 'Click "Add Movie" above to add titles to your theater catalog.'
+                            ? 'No movie matched this owner and theater. A row may still exist if its owner_id or theater_id differs, or if Supabase RLS filtered it. Check public.movies for owner_id="${_shortId(AuthService.instance.currentUserId ?? '')}" and theater_id="${widget.theaterName}".\n\nUse Add Movie above to add a title to this theater catalog.'
                             : _selectedScheduleFilter == 'Scheduled'
                             ? 'None of the movies in this view have scheduled showtimes.'
                             : _selectedScheduleFilter == 'Not Scheduled'
@@ -839,6 +864,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                         backgroundColor: AppColors.surface,
                         foregroundColor: AppColors.primary,
                         elevation: 0,
+                        minimumSize: const Size(0, 40),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 8,

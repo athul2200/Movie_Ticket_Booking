@@ -58,26 +58,31 @@ class SupabaseCatalogService {
     if (ownerId.trim().isEmpty) {
       throw StateError('A logged-in owner account is required.');
     }
-    final results = await Future.wait([
-      _client
+    debugPrint(
+      '[OWNER_MOVIES] Supabase query: public.movies '
+      'owner_id="${_diagnosticUid(ownerId)}", theater_id="$theaterId"',
+    );
+    // Movie rows are the required result. A failed cast or schedule query
+    // must not discard successfully fetched movies and leave this screen empty.
+    final movieRows = _asRows(
+      await _client
           .from('movies')
           .select()
           .eq('owner_id', ownerId)
-          .order('created_at', ascending: false),
-      _client
-          .from('movie_cast')
-          .select()
           .eq('theater_id', theaterId)
-          .order('sort_order'),
-      _client
-          .from('show_schedules')
-          .select()
-          .eq('theater_id', theaterId),
+          .order('created_at', ascending: false)
+          .timeout(const Duration(seconds: 15)),
+    );
+    final supportRows = await Future.wait([
+      _fetchOwnerCastRows(theaterId, ownerId),
+      _fetchOwnerScheduleRows(theaterId, ownerId),
     ]);
-
-    final movieRows = _asRows(results[0]);
-    final castRows = _asRows(results[1]);
-    final scheduleRows = _asRows(results[2]);
+    final castRows = supportRows[0];
+    final scheduleRows = supportRows[1];
+    debugPrint(
+      '[OWNER_MOVIES] Supabase result counts: movies=${movieRows.length}, '
+      'movie_cast=${castRows.length}, show_schedules=${scheduleRows.length}',
+    );
 
     final ownerMovies = <MovieModel>[];
     final titleByCompositeId = <String, String>{};
@@ -85,14 +90,22 @@ class SupabaseCatalogService {
       final rowTheater = _string(row['theater_id'], theaterId);
       final movieId = _string(row['id']);
       final title = _string(row['title']);
+      final genres = _strings(row['genres']);
+      final language = _string(row['language']);
       titleByCompositeId['$rowTheater/$movieId'] = title;
-      ownerMovies.add(
-        MovieModel.fromJson({
+      try {
+        ownerMovies.add(MovieModel.fromJson({
           'id': movieId,
           'title': title,
           'description': _string(row['description']),
-          'genres': _strings(row['genres']),
-          'language': _string(row['language']),
+          // MovieModel uses genres.first for the Owner card subtitle. Preserve
+          // the stored language for legacy rows whose genres array is empty.
+          'genres': genres.isNotEmpty
+              ? genres
+              : language.isNotEmpty
+              ? [language]
+              : const <String>[],
+          'language': language,
           'duration': _string(row['duration']),
           'rating': _number(row['rating']),
           'certification': _string(row['certification'], 'UA'),
@@ -101,8 +114,20 @@ class SupabaseCatalogService {
           'trailerUrl': _string(row['trailer_url']),
           'theaters': [rowTheater],
           'isActive': row['is_active'] != false,
-        }),
-      );
+        }));
+      } catch (error, stackTrace) {
+        debugPrint(
+          '[OWNER_MOVIES] MovieModel parse failed: id="$movieId", '
+          'title="$title", columns=${row.keys.toList()}, error=$error\n'
+          '$stackTrace',
+        );
+        Error.throwWithStackTrace(
+          FormatException(
+            'Could not parse movies row id="$movieId", title="$title": $error',
+          ),
+          stackTrace,
+        );
+      }
     }
 
     // Merge owner movies into MockData without discarding movies from other theaters.
@@ -128,7 +153,6 @@ class SupabaseCatalogService {
             cast_model.CastModel(
               name: _string(row['name']),
               role: _string(row['role'], 'ACTOR'),
-              imageUrl: _string(row['image_url']),
             ),
           );
     }
@@ -150,7 +174,6 @@ class SupabaseCatalogService {
           .add(_string(row['show_time']));
     }
 
-    dataVersion.value++;
     return ownerMovies;
   }
 
@@ -213,25 +236,11 @@ class SupabaseCatalogService {
           final castRows = <Map<String, dynamic>>[];
           for (var index = 0; index < cast.length; index++) {
             final member = cast[index];
-            var imageUrl = member.imageUrl;
-            try {
-              imageUrl = await _storeImage(
-                member.imageUrl,
-                theaterId,
-                movie.id,
-                'cast-$index',
-              );
-            } catch (error) {
-              debugPrint(
-                '[SupabaseCatalog] Legacy cast image import skipped: $error',
-              );
-            }
             castRows.add({
               'theater_id': theaterId,
               'movie_id': movie.id,
               'name': member.name,
               'role': member.role,
-              'image_url': imageUrl,
               'sort_order': index,
               'owner_uid': profile.uid,
             });
@@ -410,7 +419,6 @@ class SupabaseCatalogService {
             cast_model.CastModel(
               name: _string(row['name']),
               role: _string(row['role'], 'ACTOR'),
-              imageUrl: _string(row['image_url']),
             ),
           );
     }
@@ -772,12 +780,6 @@ class SupabaseCatalogService {
         'movie_id': movie.id,
         'name': member.name,
         'role': member.role,
-        'image_url': await _storeImage(
-          member.imageUrl,
-          theaterId,
-          movie.id,
-          'cast-$index',
-        ),
         'sort_order': index,
         'owner_uid': uid,
         'owner_id': uid,
@@ -906,6 +908,79 @@ class SupabaseCatalogService {
 
   String _string(Object? value, [String fallback = '']) =>
       value is String ? value : fallback;
+
+  String _diagnosticUid(String uid) =>
+      uid.length <= 8 ? uid : '${uid.substring(0, 8)}…';
+
+  Future<List<Map<String, dynamic>>> _fetchOwnerCastRows(
+    String theaterId,
+    String ownerId,
+  ) async {
+    try {
+      final response = await _client
+          .from('movie_cast')
+          .select()
+          .eq('theater_id', theaterId)
+          .order('sort_order')
+          .timeout(const Duration(seconds: 8));
+      return _asRows(response);
+    } catch (error, stackTrace) {
+      _logOwnerMoviesSupportQueryError(
+        table: 'movie_cast',
+        theaterId: theaterId,
+        ownerId: ownerId,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const [];
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchOwnerScheduleRows(
+    String theaterId,
+    String ownerId,
+  ) async {
+    try {
+      final response = await _client
+          .from('show_schedules')
+          .select()
+          .eq('theater_id', theaterId)
+          .timeout(const Duration(seconds: 8));
+      return _asRows(response);
+    } catch (error, stackTrace) {
+      _logOwnerMoviesSupportQueryError(
+        table: 'show_schedules',
+        theaterId: theaterId,
+        ownerId: ownerId,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const [];
+    }
+  }
+
+  void _logOwnerMoviesSupportQueryError({
+    required String table,
+    required String theaterId,
+    required String ownerId,
+    required Object error,
+    required StackTrace stackTrace,
+  }) {
+    if (error is PostgrestException) {
+      debugPrint(
+        '[OWNER_MOVIES] Optional $table query failed: code=${error.code}, '
+        'message=${error.message}, details=${error.details}, '
+        'hint=${error.hint}, theater_id="$theaterId", '
+        'owner_id="${_diagnosticUid(ownerId)}"\n$stackTrace',
+      );
+    } else {
+      debugPrint(
+        '[OWNER_MOVIES] Optional $table query failed: $error, '
+        'theater_id="$theaterId", '
+        'owner_id="${_diagnosticUid(ownerId)}"\n$stackTrace',
+      );
+    }
+  }
 
   double _number(Object? value) => value is num ? value.toDouble() : 0;
 

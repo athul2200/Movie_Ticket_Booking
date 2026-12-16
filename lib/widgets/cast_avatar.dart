@@ -29,17 +29,12 @@ class CastAvatar extends StatelessWidget {
               border: Border.all(color: AppColors.divider, width: 2),
             ),
             child: ClipOval(
-              child: Image.network(
-                cast.imageUrl,
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  color: AppColors.surface,
-                  child: const Icon(
-                    Icons.person,
-                    size: 28,
-                    color: AppColors.textHint,
-                  ),
+              child: Container(
+                color: AppColors.surface,
+                child: const Icon(
+                  Icons.person,
+                  size: 28,
+                  color: AppColors.textHint,
                 ),
               ),
             ),

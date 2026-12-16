@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:booking/core/utils/admin_portal_launcher.dart';
 import 'package:booking/core/theme/app_theme.dart';
 import 'package:booking/core/constants/app_constants.dart';
 import 'package:booking/navigation/app_router.dart';
@@ -124,11 +125,22 @@ class _LoginScreenState extends State<LoginScreen>
             arguments: profile.assignedTheater,
           );
         case UserRole.admin:
-          Navigator.pushNamedAndRemoveUntil(
-            context,
-            AppRouter.admin,
-            (r) => false,
-          );
+          final opened = await launchMovixAdminPortal();
+          await AuthService.instance.logout();
+          if (!mounted) return;
+          if (opened) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Admin portal opened in your browser. Sign in there to continue.',
+                ),
+              ),
+            );
+          } else {
+            _showError(
+              'Could not open the Admin Web portal. Check your connection and try again.',
+            );
+          }
       }
     } on AuthException catch (e) {
       _showError(AuthService.mapSupabaseAuthError(e));

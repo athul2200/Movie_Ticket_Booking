@@ -54,6 +54,22 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Add a least-privilege profile for pre-existing Supabase Auth users without
+-- changing any profile or assigning a privileged role.
+insert into public.profiles (
+  id, email, display_name, phone_number, role, assigned_theater, is_active
+)
+select
+  auth_user.id,
+  coalesce(auth_user.email, ''),
+  coalesce(auth_user.raw_user_meta_data->>'display_name', ''),
+  coalesce(auth_user.raw_user_meta_data->>'phone_number', ''),
+  'user',
+  null,
+  true
+from auth.users as auth_user
+on conflict (id) do nothing;
+
 -- 2. Native Supabase Auth helper functions (security definer avoids RLS recursion)
 create or replace function public.movix_is_active_user()
 returns boolean
@@ -191,6 +207,26 @@ alter table public.show_schedules
   add column if not exists owner_id uuid references auth.users(id) on delete set null default auth.uid();
 alter table public.show_schedules
   alter column owner_uid set default coalesce(auth.uid()::text, '');
+
+-- Associate existing rows only when their recorded owner_uid matches an
+-- existing Supabase Auth user. Unmatched legacy rows remain untouched.
+update public.movies as movie
+set owner_id = auth_user.id
+from auth.users as auth_user
+where movie.owner_id is null
+  and movie.owner_uid = auth_user.id::text;
+
+update public.movie_cast as cast_member
+set owner_id = auth_user.id
+from auth.users as auth_user
+where cast_member.owner_id is null
+  and cast_member.owner_uid = auth_user.id::text;
+
+update public.show_schedules as schedule
+set owner_id = auth_user.id
+from auth.users as auth_user
+where schedule.owner_id is null
+  and schedule.owner_uid = auth_user.id::text;
 
 -- 5. Replace old Firebase-JWT policies on catalog and storage tables
 drop policy if exists theaters_read on public.theaters;

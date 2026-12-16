@@ -9,7 +9,6 @@ import 'package:booking/screens/seat_selection/seat_selection_screen.dart';
 import 'package:booking/screens/booking_detail/booking_detail_screen.dart';
 import 'package:booking/screens/payment/payment_screen.dart';
 import 'package:booking/screens/owner/main/owner_main_screen.dart';
-import 'package:booking/screens/admin/admin_dashboard.dart';
 import 'package:booking/screens/splash/splash_screen.dart';
 import 'package:booking/screens/network/no_internet_screen.dart';
 import 'package:booking/services/auth_service.dart';
@@ -50,7 +49,6 @@ class AppRouter {
   static const String payment       = '/payment';
   static const String bookingDetail = '/booking-detail';
   static const String owner         = '/owner';
-  static const String admin         = '/admin';
   static const String noInternet    = '/no-internet';
 
   // ── Route generator ──────────────────────────────────────────────────────
@@ -170,18 +168,6 @@ class AppRouter {
         return FastPageRoute(
           builder: (_) => OwnerMainScreen(theaterName: profileTheater),
           settings: settings,
-        );
-
-      // ── Protected: Admin ──────────────────────────────────────────────
-      case admin:
-        final profile = AuthService.instance.cachedProfile;
-        if (profile == null ||
-            profile.role != UserRole.admin ||
-            !profile.isActive) {
-          return _redirectToLogin(settings);
-        }
-        return FastPageRoute(
-          builder: (_) => const AdminDashboard(), settings: settings,
         );
 
       // ── Unknown route ─────────────────────────────────────────────────
