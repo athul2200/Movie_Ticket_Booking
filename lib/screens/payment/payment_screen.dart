@@ -29,7 +29,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -43,23 +43,23 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(height: AppSpacing.sm),
 
                     // ── Step Indicator ──
                     _buildStepIndicator(context),
-                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.xl),
 
                     // ── Payment Methods Selector ──
                     _buildPaymentMethods(context),
-                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.xl),
 
                     // ── Booking Summary Card ──
                     _buildBookingSummary(context),
-                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.xl),
 
                     // ── Pay Securely Button ──
                     _buildPayButton(context),
-                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.xl),
                   ],
                 ),
               ),
@@ -88,10 +88,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 Navigator.pushReplacementNamed(context, '/home');
               }
             },
-            child: const Icon(
+            child: Icon(
               Icons.arrow_back,
               size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
             ),
           ),
           const Spacer(),
@@ -100,7 +100,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           Text(
             'Movix',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
+              color: context.movixPalette.accent,
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
@@ -108,18 +108,18 @@ class _PaymentScreenState extends State<PaymentScreen> {
           const Spacer(),
 
           // Location Pin
-          const Icon(
+          Icon(
             Icons.location_on_outlined,
             size: AppSizes.iconLg,
-            color: AppColors.textPrimary,
+            color: context.movixPalette.textPrimary,
           ),
-          const SizedBox(width: AppSpacing.md),
+          SizedBox(width: AppSpacing.md),
 
           // Search Icon
-          const Icon(
+          Icon(
             Icons.search,
             size: AppSizes.iconLg,
-            color: AppColors.textPrimary,
+            color: context.movixPalette.textPrimary,
           ),
         ],
       ),
@@ -145,7 +145,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           child: Container(
             height: 2,
             margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            color: AppColors.primary,
+            color: context.movixPalette.accent,
           ),
         ),
 
@@ -163,7 +163,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           child: Container(
             height: 2,
             margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            color: AppColors.divider,
+            color: context.movixPalette.divider,
           ),
         ),
 
@@ -194,11 +194,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
           height: 36,
           decoration: BoxDecoration(
             color: isActive
-                ? (isCompleted ? AppColors.primary : AppColors.primary)
-                : AppColors.surface,
+                ? (isCompleted ? context.movixPalette.accent : context.movixPalette.accent)
+                : context.movixPalette.surface,
             shape: BoxShape.circle,
             border: Border.all(
-              color: isActive ? AppColors.primary : AppColors.divider,
+              color: isActive ? context.movixPalette.accent : context.movixPalette.divider,
               width: 1.5,
             ),
           ),
@@ -206,16 +206,16 @@ class _PaymentScreenState extends State<PaymentScreen> {
             child: Icon(
               icon,
               size: 16,
-              color: isActive ? AppColors.textOnYellow : AppColors.textSecondary,
+              color: isActive ? context.movixPalette.onAccent : context.movixPalette.textSecondary,
             ),
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-            color: isActive ? AppColors.textPrimary : AppColors.textSecondary,
+            color: isActive ? context.movixPalette.textPrimary : context.movixPalette.textSecondary,
             fontSize: 11,
           ),
         ),
@@ -243,7 +243,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               fontSize: 14,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.md),
 
           // Option 1: UPI
           _buildPaymentMethodOption(
@@ -253,7 +253,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
             title: 'UPI',
             subtitle: 'GPay, PhonePe, Paytm',
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.md),
 
           // Option 2: Card
           _buildPaymentMethodOption(
@@ -289,10 +289,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ? const Color(0xFFFEEBED).withValues(
                   alpha: 0.15,
                 ) // Highlighted transparent red
-              : AppColors.background,
+              : context.movixPalette.background,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
-            color: isSelected ? AppColors.primary : Colors.transparent,
+            color: isSelected ? context.movixPalette.accent : Colors.transparent,
             width: 1.5,
           ),
         ),
@@ -303,17 +303,17 @@ class _PaymentScreenState extends State<PaymentScreen> {
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.primary.withValues(alpha: 0.1)
-                    : AppColors.surface,
+                    ? context.movixPalette.accent.withValues(alpha: 0.1)
+                    : context.movixPalette.surface,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Icon(
                 icon,
-                color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                color: isSelected ? context.movixPalette.accent : context.movixPalette.textSecondary,
                 size: 24,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            SizedBox(width: AppSpacing.md),
 
             // Text info
             Expanded(
@@ -327,17 +327,17 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       fontSize: 14,
                       color: isSelected
                           ? AppColors.textWhite
-                          : AppColors.textPrimary,
+                          : context.movixPalette.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontSize: 11,
                       color: isSelected
                           ? AppColors.textWhite.withValues(alpha: 0.8)
-                          : AppColors.textSecondary,
+                          : context.movixPalette.textSecondary,
                     ),
                   ),
                 ],
@@ -351,7 +351,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? AppColors.primary : AppColors.textHint,
+                  color: isSelected ? context.movixPalette.accent : context.movixPalette.textHint,
                   width: 2,
                 ),
               ),
@@ -360,8 +360,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       child: Container(
                         width: 9,
                         height: 9,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primary,
+                        decoration: BoxDecoration(
+                          color: context.movixPalette.accent,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -408,7 +408,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               errorBuilder: (context, error, stackTrace) => Container(
                 height: 120,
                 color: Colors.black26,
-                child: const Center(
+                child: Center(
                   child: Icon(
                     Icons.videocam_outlined,
                     color: AppColors.textWhite,
@@ -440,7 +440,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                               fontSize: 16,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4),
                           Text(
                             formattedDetail,
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -454,7 +454,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   ],
                 ),
                 
-                const SizedBox(height: AppSpacing.lg),
+                SizedBox(height: AppSpacing.lg),
                 
                 // Price Breakdown
                 Container(
@@ -486,7 +486,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(height: AppSpacing.sm),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -505,9 +505,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(height: AppSpacing.sm),
                       Divider(color: Colors.white.withValues(alpha: 0.2)),
-                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(height: AppSpacing.xs),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -523,7 +523,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           Text(
                             '₹${totalAmountToPay.toStringAsFixed(2)}',
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: AppColors.primary,
+                              color: context.movixPalette.accent,
                               fontWeight: FontWeight.w800,
                               fontSize: 18,
                             ),
@@ -549,7 +549,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       decoration: BoxDecoration(
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.3),
+            color: context.movixPalette.accent.withValues(alpha: 0.3),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -574,8 +574,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
           );
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.textOnYellow,
+          backgroundColor: context.movixPalette.accent,
+          foregroundColor: context.movixPalette.onAccent,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -585,7 +585,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
             fontSize: 15,
           ),
         ),
-        child: const Text('Pay Securely'),
+        child: Text('Pay Securely'),
       ),
     );
   }

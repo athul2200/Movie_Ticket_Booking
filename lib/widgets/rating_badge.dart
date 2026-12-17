@@ -26,7 +26,7 @@ class RatingBadge extends StatelessWidget {
     return Container(
       height: AppSizes.ratingBadgeHeight,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.movixPalette.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Center(
@@ -35,17 +35,17 @@ class RatingBadge extends StatelessWidget {
           children: [
             // ── Value or Icon ──
             if (icon != null)
-              Icon(icon, size: 24, color: iconColor ?? AppColors.primary)
+              Icon(icon, size: 24, color: iconColor ?? context.movixPalette.accent)
             else
               Text(
                 value,
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.movixPalette.textPrimary,
                 ),
               ),
-            const SizedBox(height: AppSpacing.xs),
+            SizedBox(height: AppSpacing.xs),
 
             // ── Label ──
             Text(
@@ -53,7 +53,7 @@ class RatingBadge extends StatelessWidget {
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
+                color: context.movixPalette.textSecondary,
                 letterSpacing: 0.5,
               ),
             ),

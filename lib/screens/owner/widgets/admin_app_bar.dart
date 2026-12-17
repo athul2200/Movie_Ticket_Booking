@@ -19,7 +19,7 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     Widget leadingWidget = IconButton(
-      icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+      icon: Icon(Icons.arrow_back, color: context.movixPalette.textPrimary),
       onPressed: () {
         if (showBackButton && Navigator.canPop(context)) {
           Navigator.pop(context);
@@ -32,16 +32,40 @@ class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
 
     return AppBar(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       elevation: 0,
       centerTitle: true,
       automaticallyImplyLeading: false,
       leading: leadingWidget,
-      actions: actions,
+      actions: [
+        ...?actions,
+        PopupMenuButton<ThemeMode>(
+          tooltip: 'Theme',
+          icon: Icon(
+            ThemeController.instance.mode == ThemeMode.dark
+                ? Icons.dark_mode_outlined
+                : Icons.light_mode_outlined,
+            color: context.movixPalette.accent,
+          ),
+          onSelected: ThemeController.instance.setMode,
+          itemBuilder: (context) => [
+            CheckedPopupMenuItem(
+              value: ThemeMode.light,
+              checked: ThemeController.instance.mode == ThemeMode.light,
+              child: Text('Light Theme'),
+            ),
+            CheckedPopupMenuItem(
+              value: ThemeMode.dark,
+              checked: ThemeController.instance.mode == ThemeMode.dark,
+              child: Text('Dark Theme'),
+            ),
+          ],
+        ),
+      ],
       title: Text(
         title,
         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-          color: AppColors.primary,
+          color: context.movixPalette.accent,
           fontWeight: FontWeight.w800,
           fontSize: 20,
         ),

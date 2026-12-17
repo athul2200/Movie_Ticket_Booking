@@ -18,19 +18,19 @@ class MyBookingsScreen extends StatelessWidget {
     final allBookings = MockData.bookings.toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       body: SafeArea(
         child: Column(
           children: [
             _buildAppBar(context),
-            const Divider(color: AppColors.divider, height: 1),
+            Divider(color: context.movixPalette.divider, height: 1),
             Expanded(
               child: allBookings.isEmpty
                   ? _buildEmptyState(context)
                   : ListView.separated(
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       itemCount: allBookings.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+                      separatorBuilder: (_, _) => SizedBox(height: AppSpacing.md),
                       itemBuilder: (context, index) =>
                           BookingCard(booking: allBookings[index]),
                     ),
@@ -49,33 +49,18 @@ class MyBookingsScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: () {
-              if (Navigator.canPop(context)) {
-                Navigator.pop(context);
-              } else {
-                Navigator.pushReplacementNamed(context, '/');
-              }
-            },
-            child: const Icon(
-              Icons.arrow_back,
-              size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          const Icon(Icons.location_on, color: AppColors.primary, size: AppSizes.iconLg),
+          Icon(Icons.location_on, color: context.movixPalette.accent, size: AppSizes.iconLg),
           const Spacer(),
           Text(
             'Movix',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
+              color: context.movixPalette.accent,
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
           ),
           const Spacer(),
-          const Icon(Icons.search, color: AppColors.textPrimary, size: AppSizes.iconLg),
+          Icon(Icons.search, color: context.movixPalette.textPrimary, size: AppSizes.iconLg),
         ],
       ),
     );
@@ -88,21 +73,21 @@ class MyBookingsScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.history, size: 64, color: AppColors.textHint),
-            const SizedBox(height: 16),
+            Icon(Icons.history, size: 64, color: context.movixPalette.textHint),
+            SizedBox(height: 16),
             Text(
               'No bookings found',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: context.movixPalette.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               'Your bookings will be saved here',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textHint,
+                color: context.movixPalette.textHint,
               ),
               textAlign: TextAlign.center,
             ),
@@ -124,7 +109,7 @@ class BookingCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFF7E7E7E),
+        color: context.movixPalette.card,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: ClipRRect(
@@ -141,7 +126,7 @@ class BookingCard extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(
                     color: Colors.black26,
-                    child: const Icon(Icons.movie, color: AppColors.textWhite),
+                    child: Icon(Icons.movie, color: AppColors.textWhite),
                   ),
                 ),
               ),
@@ -163,41 +148,49 @@ class BookingCard extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(alpha: 0.2),
+                                  color: context.movixPalette.accent.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   'STANDARD',
                                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: AppColors.primary,
+                                    color: context.movixPalette.accent,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 8,
                                   ),
                                 ),
                               ),
-                              const Icon(Icons.qr_code, size: 14, color: AppColors.textWhite),
+                              Icon(
+                                Icons.qr_code,
+                                size: 14,
+                                color: context.movixPalette.textPrimary,
+                              ),
                             ],
                           ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6),
                           Text(
                             booking.movieTitle,
                             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
-                              color: AppColors.textWhite,
+                              color: context.movixPalette.textPrimary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
+                          SizedBox(height: 2),
                           Row(
                             children: [
-                              const Icon(Icons.calendar_today, size: 10, color: AppColors.textWhite),
-                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.calendar_today,
+                                size: 10,
+                                color: context.movixPalette.textSecondary,
+                              ),
+                              SizedBox(width: 4),
                               Text(
                                 '${booking.date} • ${booking.time}',
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: AppColors.textWhite.withValues(alpha: 0.8),
+                                  color: context.movixPalette.textSecondary,
                                   fontSize: 11,
                                 ),
                               ),
@@ -206,7 +199,7 @@ class BookingCard extends StatelessWidget {
                         ],
                       ),
 
-                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(height: AppSpacing.sm),
 
                       // Seats & Details button Row
                       Row(
@@ -220,7 +213,7 @@ class BookingCard extends StatelessWidget {
                                 'SEATS',
                                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                   fontSize: 8,
-                                  color: AppColors.textWhite.withValues(alpha: 0.6),
+                                  color: context.movixPalette.textSecondary,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -228,7 +221,7 @@ class BookingCard extends StatelessWidget {
                                 booking.seatsFormatted,
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textWhite,
+                                  color: context.movixPalette.textPrimary,
                                   fontSize: 12,
                                 ),
                               ),
@@ -245,15 +238,15 @@ class BookingCard extends StatelessWidget {
                                 );
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.background.withValues(alpha: 0.2),
-                                foregroundColor: AppColors.textWhite,
+                                backgroundColor: context.movixPalette.background.withValues(alpha: 0.2),
+                                foregroundColor: context.movixPalette.textPrimary,
                                 elevation: 0,
                                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(AppRadius.sm),
                                 ),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'Details',
                                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                               ),

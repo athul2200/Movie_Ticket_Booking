@@ -26,15 +26,15 @@ class CastAvatar extends StatelessWidget {
             height: AppSizes.castAvatarSize,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.divider, width: 2),
+              border: Border.all(color: context.movixPalette.divider, width: 2),
             ),
             child: ClipOval(
               child: Container(
-                color: AppColors.surface,
-                child: const Icon(
+                color: context.movixPalette.surface,
+                child: Icon(
                   Icons.person,
                   size: 28,
-                  color: AppColors.textHint,
+                  color: context.movixPalette.textHint,
                 ),
               ),
             ),
@@ -46,7 +46,7 @@ class CastAvatar extends StatelessWidget {
             cast.name,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
               fontSize: 11,
             ),
             textAlign: TextAlign.center,
@@ -60,7 +60,7 @@ class CastAvatar extends StatelessWidget {
             cast.role,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               fontSize: 9,
-              color: AppColors.textSecondary,
+              color: context.movixPalette.textSecondary,
               fontWeight: FontWeight.w500,
               letterSpacing: 0.5,
             ),

@@ -45,11 +45,11 @@ class MovixTextField extends StatelessWidget {
           style: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: context.movixPalette.textSecondary,
             letterSpacing: 0.3,
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
@@ -62,7 +62,7 @@ class MovixTextField extends StatelessWidget {
             }
           },
           style: GoogleFonts.poppins(
-            color: AppColors.textPrimary,
+            color: context.movixPalette.textPrimary,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -115,11 +115,11 @@ class _MovixPasswordFieldState extends State<MovixPasswordField> {
           style: GoogleFonts.poppins(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: context.movixPalette.textSecondary,
             letterSpacing: 0.3,
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         TextFormField(
           controller: widget.controller,
           obscureText: _obscure,
@@ -132,7 +132,7 @@ class _MovixPasswordFieldState extends State<MovixPasswordField> {
             }
           },
           style: GoogleFonts.poppins(
-            color: AppColors.textPrimary,
+            color: context.movixPalette.textPrimary,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -145,7 +145,7 @@ class _MovixPasswordFieldState extends State<MovixPasswordField> {
                 _obscure
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
-                color: AppColors.placeholder,
+                color: context.movixPalette.inputHint,
                 size: 20,
               ),
               onPressed: () => setState(() => _obscure = !_obscure),
@@ -180,11 +180,11 @@ class MovixPrimaryButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         child: isLoading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 22,
                 height: 22,
                 child: CircularProgressIndicator(
-                  color: AppColors.textBlack,
+                  color: context.movixPalette.onAccent,
                   strokeWidth: 2.5,
                 ),
               )
@@ -193,7 +193,7 @@ class MovixPrimaryButton extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(icon, size: 18),
-                        const SizedBox(width: 8),
+                        SizedBox(width: 8),
                         Text(label),
                       ],
                     )
@@ -234,7 +234,7 @@ class AuthErrorBanner extends StatelessWidget {
                     color: Colors.red.shade400,
                     size: 18,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       message,
@@ -316,8 +316,8 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.secondaryBackground,
+      decoration: BoxDecoration(
+        color: context.movixPalette.secondaryBackground,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: EdgeInsets.only(
@@ -336,31 +336,31 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.inputBorder,
+                color: context.movixPalette.inputBorder,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
 
           Text(
             'Reset Password',
             style: GoogleFonts.poppins(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             'Enter the email address linked to your account and we\'ll send a reset link.',
             style: GoogleFonts.poppins(
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: context.movixPalette.textSecondary,
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
 
           if (_sent) ...[
             Container(
@@ -372,12 +372,12 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.check_circle_outline,
                     color: AppColors.greenAccent,
                     size: 22,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       'Check your inbox for a reset link.',
@@ -391,14 +391,14 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             Center(
               child: TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
                   'Close',
                   style: GoogleFonts.poppins(
-                    color: AppColors.primary,
+                    color: context.movixPalette.accent,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -413,10 +413,10 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
               textInputAction: TextInputAction.done,
             ),
             if (_error.isNotEmpty) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               AuthErrorBanner(message: _error),
             ],
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             MovixPrimaryButton(
               label: 'Send Reset Email',
               onPressed: _sendReset,

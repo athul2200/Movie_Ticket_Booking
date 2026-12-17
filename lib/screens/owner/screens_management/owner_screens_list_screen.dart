@@ -66,13 +66,13 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
             content: Text(
               '$_activeScreen rate updated to ₹${newPrice.toStringAsFixed(2)}!',
             ),
-            backgroundColor: AppColors.primaryDark,
+            backgroundColor: context.movixPalette.accent,
           ),
         );
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Invalid price format'),
           backgroundColor: Colors.red,
         ),
@@ -106,7 +106,7 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       appBar: AdminAppBar(title: widget.theaterName),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -134,19 +134,19 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.xs),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
+                      color: context.movixPalette.accent.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.add,
-                      color: AppColors.primary,
+                      color: context.movixPalette.accent,
                       size: AppSizes.iconMd,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            SizedBox(height: AppSpacing.lg),
 
             // ── Screen Cards (one per screen) ──
             ..._screenNames.map((screen) {
@@ -158,17 +158,17 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                   margin: const EdgeInsets.only(bottom: AppSpacing.md),
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration: BoxDecoration(
-                    color: isActive ? AppColors.primary : AppColors.surface,
+                    color: isActive ? context.movixPalette.accent : context.movixPalette.surface,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     border: isActive
                         ? null
                         : Border.all(
-                            color: AppColors.divider.withValues(alpha: 0.5),
+                            color: context.movixPalette.divider.withValues(alpha: 0.5),
                           ),
                     boxShadow: isActive
                         ? [
                             BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.3),
+                              color: context.movixPalette.accent.withValues(alpha: 0.3),
                               blurRadius: 12,
                               offset: const Offset(0, 4),
                             ),
@@ -193,36 +193,36 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                                       letterSpacing: 1.0,
                                     ),
                               ),
-                              const SizedBox(height: AppSpacing.xs),
+                              SizedBox(height: AppSpacing.xs),
                             ],
                             Text(
                               screen,
                               style: Theme.of(context).textTheme.titleLarge
                                   ?.copyWith(
                                     color: isActive
-                                        ? AppColors.textBlack
-                                        : AppColors.textPrimary,
+                                        ? context.movixPalette.onAccent
+                                        : context.movixPalette.textPrimary,
                                     fontWeight: FontWeight.w700,
                                   ),
                             ),
-                            const SizedBox(height: AppSpacing.sm),
+                            SizedBox(height: AppSpacing.sm),
                             Row(
                               children: [
                                 Icon(
                                   Icons.chair_outlined,
                                   size: AppSizes.iconSm,
                                   color: isActive
-                                      ? AppColors.textBlack
-                                      : AppColors.textSecondary,
+                                      ? context.movixPalette.onAccent
+                                      : context.movixPalette.textSecondary,
                                 ),
-                                const SizedBox(width: AppSpacing.xs),
+                                SizedBox(width: AppSpacing.xs),
                                 Text(
                                   '${_totalSeatsForScreen(screen)} Seats Total',
                                   style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(
                                         color: isActive
-                                            ? AppColors.textBlack
-                                            : AppColors.textSecondary,
+                                            ? context.movixPalette.onAccent
+                                            : context.movixPalette.textSecondary,
                                       ),
                                 ),
                               ],
@@ -238,17 +238,17 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                                 ? Icons.grid_view_rounded
                                 : Icons.grid_view_outlined,
                             color: isActive
-                                ? AppColors.textBlack
-                                : AppColors.textSecondary,
+                                ? context.movixPalette.onAccent
+                                : context.movixPalette.textSecondary,
                           ),
-                          const SizedBox(height: AppSpacing.md),
+                          SizedBox(height: AppSpacing.md),
                           Text(
                             '₹${_getPrice(screen)}',
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
                                   color: isActive
-                                      ? AppColors.textBlack
-                                      : AppColors.primary,
+                                      ? context.movixPalette.onAccent
+                                      : context.movixPalette.accent,
                                   fontWeight: FontWeight.w800,
                                 ),
                           ),
@@ -260,28 +260,28 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
               );
             }),
 
-            const SizedBox(height: AppSpacing.xl),
+            SizedBox(height: AppSpacing.xl),
 
             // ── Set Pricing Section ──
             Text(
               'Set Pricing',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.md),
             Text('Rate (₹)', style: Theme.of(context).textTheme.bodyMedium),
-            const SizedBox(height: AppSpacing.xs),
+            SizedBox(height: AppSpacing.xs),
             AdminTextField(
               controller: _standardRateCtrl,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            SizedBox(height: AppSpacing.lg),
             AdminButton(text: 'Update Rates', onPressed: _updateRate),
-            const SizedBox(height: AppSpacing.xxl),
+            SizedBox(height: AppSpacing.xxl),
 
             // ── Seating Layout Section ──
             _buildLayoutSection(),
@@ -299,9 +299,9 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.movixPalette.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider.withValues(alpha: 0.3)),
+        border: Border.all(color: context.movixPalette.divider.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,18 +319,18 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
+                      color: context.movixPalette.accent.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
                     child: Text(
                       'Seating Layout',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.primary,
+                        color: context.movixPalette.accent,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(height: AppSpacing.sm),
                   Text(
                     _activeScreen,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -346,23 +346,23 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                   vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.background,
+                  color: context.movixPalette.background,
                   borderRadius: BorderRadius.circular(AppRadius.full),
-                  border: Border.all(color: AppColors.divider),
+                  border: Border.all(color: context.movixPalette.divider),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.chair_outlined,
                       size: 14,
-                      color: AppColors.primary,
+                      color: context.movixPalette.accent,
                     ),
-                    const SizedBox(width: 4),
+                    SizedBox(width: 4),
                     Text(
                       '$_totalSeats seats',
-                      style: const TextStyle(
-                        color: AppColors.primary,
+                      style: TextStyle(
+                        color: context.movixPalette.accent,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -372,7 +372,7 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
+          SizedBox(height: AppSpacing.lg),
 
           // Screen indicator bar
           Center(
@@ -382,30 +382,30 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                   width: 140,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: context.movixPalette.accent,
                     borderRadius: BorderRadius.circular(2),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.5),
+                        color: context.movixPalette.accent.withValues(alpha: 0.5),
                         blurRadius: 10,
                         spreadRadius: 2,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   'S C R E E N   T H I S   W A Y',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     letterSpacing: 2.0,
                     fontSize: 8,
-                    color: AppColors.textHint,
+                    color: context.movixPalette.textHint,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          SizedBox(height: AppSpacing.lg),
 
           // Compact seating preview
           _activeRows.isEmpty
@@ -419,14 +419,14 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                         Icon(
                           Icons.chair_outlined,
                           size: 36,
-                          color: AppColors.divider,
+                          color: context.movixPalette.divider,
                         ),
-                        const SizedBox(height: AppSpacing.sm),
+                        SizedBox(height: AppSpacing.sm),
                         Text(
                           'No layout defined.\nTap "Customize Layout" to get started.',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: AppColors.textHint),
+                              ?.copyWith(color: context.movixPalette.textHint),
                         ),
                       ],
                     ),
@@ -440,16 +440,16 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                   ),
                 ),
 
-          const SizedBox(height: AppSpacing.xl),
+          SizedBox(height: AppSpacing.xl),
 
           // Capacity summary bar
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: context.movixPalette.background,
               borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(
-                color: AppColors.divider.withValues(alpha: 0.4),
+                color: context.movixPalette.divider.withValues(alpha: 0.4),
               ),
             ),
             child: Row(
@@ -462,10 +462,10 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                         'CAPACITY',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           letterSpacing: 1,
-                          color: AppColors.textHint,
+                          color: context.movixPalette.textHint,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(height: AppSpacing.xs),
                       RichText(
                         text: TextSpan(
                           children: [
@@ -475,7 +475,7 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                                   ?.copyWith(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 22,
-                                    color: AppColors.primary,
+                                    color: context.movixPalette.accent,
                                   ),
                             ),
                             TextSpan(
@@ -494,16 +494,16 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                     Text(
                       '${_activeRows.length} rows',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.movixPalette.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     if (_activeRows.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                      SizedBox(height: 2),
                       Text(
                         'Rows: ${_activeRows.map((r) => r.rowName).join(', ')}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textHint,
+                          color: context.movixPalette.textHint,
                           fontSize: 10,
                         ),
                       ),
@@ -513,7 +513,7 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          SizedBox(height: AppSpacing.lg),
 
           // Customize Layout button — navigates to dedicated editor
           SizedBox(
@@ -532,22 +532,22 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                 // Refresh after returning from editor
                 setState(() {});
               },
-              icon: const Icon(
+              icon: Icon(
                 Icons.tune,
                 size: 18,
-                color: AppColors.textBlack,
+                color: context.movixPalette.onAccent,
               ),
-              label: const Text(
+              label: Text(
                 'Customize Layout',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textBlack,
+                  color: context.movixPalette.onAccent,
                 ),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.textBlack,
+                backgroundColor: context.movixPalette.accent,
+                foregroundColor: context.movixPalette.onAccent,
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -575,14 +575,14 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
             width: 20,
             child: Text(
               row.rowName.isEmpty ? '?' : row.rowName,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
               ),
             ),
           ),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           // Seat boxes
           ...List.generate(row.seatCount, (i) {
             final seatNum = i + 1;
@@ -597,9 +597,9 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
               width: 20,
               height: 20,
               decoration: BoxDecoration(
-                color: isBlocked ? AppColors.primaryDark : AppColors.background,
+                color: isBlocked ? context.movixPalette.accent : context.movixPalette.background,
                 borderRadius: BorderRadius.circular(4),
-                border: isBlocked ? null : Border.all(color: AppColors.divider),
+                border: isBlocked ? null : Border.all(color: context.movixPalette.divider),
               ),
               child: Center(
                 child: Text(
@@ -607,24 +607,24 @@ class _OwnerScreensListScreenState extends State<OwnerScreensListScreen> {
                   style: TextStyle(
                     fontSize: 6,
                     color: isBlocked
-                        ? AppColors.textBlack
-                        : AppColors.textSecondary,
+                        ? context.movixPalette.onAccent
+                        : context.movixPalette.textSecondary,
                   ),
                 ),
               ),
             );
           }),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           // Row label – right
           SizedBox(
             width: 20,
             child: Text(
               row.rowName.isEmpty ? '?' : row.rowName,
               textAlign: TextAlign.right,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
               ),
             ),
           ),

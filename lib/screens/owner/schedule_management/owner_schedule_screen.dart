@@ -185,7 +185,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       appBar: AdminAppBar(title: widget.theaterName, showBackButton: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -196,22 +196,22 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
             Text(
               'Schedule a Show',
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                color: AppColors.textPrimary,
+                color: context.movixPalette.textPrimary,
                 fontWeight: FontWeight.w800,
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
+            SizedBox(height: AppSpacing.xs),
             Text(
               'Assign movies to screens and manage daily\ntime slots.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-            const SizedBox(height: AppSpacing.xl),
+            SizedBox(height: AppSpacing.xl),
 
             // ── Form Card ──
             Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: context.movixPalette.background,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
                 boxShadow: [
                   BoxShadow(
@@ -221,7 +221,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                   ),
                 ],
                 border: Border.all(
-                  color: AppColors.divider.withValues(alpha: 0.5),
+                  color: context.movixPalette.divider.withValues(alpha: 0.5),
                 ),
               ),
               child: Column(
@@ -231,16 +231,16 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                     'Select Movie',
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  SizedBox(height: AppSpacing.xs),
                   AdminDropdown<String>(
                     value:
                         _availableMovies.any((m) => m.title == _selectedMovie)
                         ? _selectedMovie
                         : null,
                     hintText: 'Select a movie',
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.movie_creation_outlined,
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                     ),
                     items: _availableMovies.map((movie) {
                       return DropdownMenuItem(
@@ -252,13 +252,13 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                       if (val != null) setState(() => _selectedMovie = val);
                     },
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(height: AppSpacing.md),
 
                   Text(
                     'Theater',
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  SizedBox(height: AppSpacing.xs),
                   // Read-only: owner can only schedule for their own theater
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -266,26 +266,26 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                       vertical: AppSpacing.md,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.surface,
+                      color: context.movixPalette.surface,
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                       border: Border.all(
-                        color: AppColors.divider.withValues(alpha: 0.6),
+                        color: context.movixPalette.divider.withValues(alpha: 0.6),
                       ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.location_city_outlined,
-                          color: AppColors.textSecondary,
+                          color: context.movixPalette.textSecondary,
                           size: 20,
                         ),
-                        const SizedBox(width: AppSpacing.md),
+                        SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Text(
                             _selectedTheater,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
-                                  color: AppColors.textPrimary,
+                                  color: context.movixPalette.textPrimary,
                                   fontWeight: FontWeight.w500,
                                 ),
                           ),
@@ -296,14 +296,14 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.1),
+                            color: context.movixPalette.accent.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(AppRadius.full),
                           ),
                           child: Text(
                             'YOUR THEATER',
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
-                                  color: AppColors.primary,
+                                  color: context.movixPalette.accent,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 9,
                                   letterSpacing: 0.5,
@@ -313,18 +313,18 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(height: AppSpacing.md),
 
                   Text(
                     'Select Screen',
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  SizedBox(height: AppSpacing.xs),
                   AdminDropdown<String>(
                     value: _selectedScreen,
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.grid_view_outlined,
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                     ),
                     items: const [
                       DropdownMenuItem(
@@ -345,10 +345,10 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                       }
                     },
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(height: AppSpacing.md),
 
                   Text('Date', style: Theme.of(context).textTheme.titleSmall),
-                  const SizedBox(height: AppSpacing.xs),
+                  SizedBox(height: AppSpacing.xs),
                   AdminTextField(
                     controller: _dateCtrl,
                     readOnly: true,
@@ -373,12 +373,12 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                         });
                       }
                     },
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.calendar_today_outlined,
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(height: AppSpacing.md),
 
                   Row(
                     children: [
@@ -393,13 +393,13 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                           '${_selectedTimes.length} selected',
                           style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(
-                                color: AppColors.primary,
+                                color: context.movixPalette.accent,
                                 fontWeight: FontWeight.w600,
                               ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
@@ -433,23 +433,23 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? AppColors.primary
+                                ? context.movixPalette.accent
                                 : isOccupied
-                                ? AppColors.surface
-                                : AppColors.background,
+                                ? context.movixPalette.surface
+                                : context.movixPalette.background,
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                             border: Border.all(
                               color: isSelected
-                                  ? AppColors.primary
+                                  ? context.movixPalette.accent
                                   : isOccupied
-                                  ? AppColors.divider
-                                  : AppColors.divider,
+                                  ? context.movixPalette.divider
+                                  : context.movixPalette.divider,
                               width: isSelected ? 1.5 : 1,
                             ),
                             boxShadow: isSelected
                                 ? [
                                     BoxShadow(
-                                      color: AppColors.primary.withValues(
+                                      color: context.movixPalette.accent.withValues(
                                         alpha: 0.35,
                                       ),
                                       blurRadius: 8,
@@ -467,21 +467,21 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                                   Icon(
                                     Icons.check_circle_rounded,
                                     color: isSelected
-                                        ? AppColors.textBlack
-                                        : AppColors.textHint,
+                                        ? context.movixPalette.onAccent
+                                        : context.movixPalette.textHint,
                                     size: 12,
                                   ),
-                                  const SizedBox(width: 3),
+                                  SizedBox(width: 3),
                                 ],
                                 Text(
                                   time,
                                   style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(
                                         color: isSelected
-                                            ? AppColors.textBlack
+                                            ? context.movixPalette.onAccent
                                             : isOccupied
-                                            ? AppColors.textHint
-                                            : AppColors.textPrimary,
+                                            ? context.movixPalette.textHint
+                                            : context.movixPalette.textPrimary,
                                         fontWeight: (isSelected || isOccupied)
                                             ? FontWeight.w600
                                             : FontWeight.w400,
@@ -495,7 +495,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  SizedBox(height: AppSpacing.xl),
 
                   AdminButton(
                     text:
@@ -624,7 +624,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                             });
                             messenger.showSnackBar(
                               SnackBar(
-                                backgroundColor: AppColors.primary,
+                                backgroundColor: context.movixPalette.accent,
                                 behavior: SnackBarBehavior.floating,
                                 duration: const Duration(seconds: 3),
                                 shape: RoundedRectangleBorder(
@@ -634,16 +634,16 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                                 ),
                                 content: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.check_circle_outline,
-                                      color: Colors.white,
+                                      color: context.movixPalette.onAccent,
                                     ),
-                                    const SizedBox(width: 8),
+                                    SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         '$_selectedMovie on $_selectedScreen\n$timeSummary',
-                                        style: const TextStyle(
-                                          color: Colors.white,
+                                        style: TextStyle(
+                                          color: context.movixPalette.onAccent,
                                           height: 1.4,
                                         ),
                                       ),
@@ -657,7 +657,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.xxl),
+            SizedBox(height: AppSpacing.xxl),
 
             // ── Daily Schedule Preview ──
             Row(
@@ -669,14 +669,14 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                 ),
                 Row(
                   children: [
-                    _buildLegendItem(AppColors.primaryDark, 'Occupied'),
-                    const SizedBox(width: AppSpacing.sm),
-                    _buildLegendItem(AppColors.textHint, 'Free'),
+                    _buildLegendItem(context.movixPalette.accent, 'Occupied'),
+                    SizedBox(width: AppSpacing.sm),
+                    _buildLegendItem(context.movixPalette.textHint, 'Free'),
                   ],
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            SizedBox(height: AppSpacing.lg),
 
             // Timeline Header
             Row(
@@ -709,7 +709,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.md),
 
             // Timelines — driven by _schedulePreview and _selectedScreen
             _buildTimelineRow(
@@ -727,7 +727,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
               0.4,
               _selectedScreen == 'Screen 01',
             ),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.md),
             _buildTimelineRow(
               'SCR 02',
               'Screen 02',
@@ -744,27 +744,27 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
               _selectedScreen == 'Screen 02',
             ),
 
-            const SizedBox(height: AppSpacing.xxl),
+            SizedBox(height: AppSpacing.xxl),
 
             // ── Warning Alert — only shown when there's an overlap risk ──
             if (_hasOverlapRisk)
               Container(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.05),
+                  color: context.movixPalette.accent.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.2),
+                    color: context.movixPalette.accent.withValues(alpha: 0.2),
                   ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.warning_amber_rounded,
-                      color: AppColors.primary,
+                      color: context.movixPalette.accent,
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -773,11 +773,11 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                             'Schedule Overlap Risk',
                             style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
-                                  color: AppColors.primaryDark,
+                                  color: context.movixPalette.accent,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
-                          const SizedBox(height: AppSpacing.xs),
+                          SizedBox(height: AppSpacing.xs),
                           Text(
                             'The selected time slot ($_overlapRiskTime) on '
                             '$_selectedScreen only leaves 15 minutes for '
@@ -785,7 +785,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                             'Recommended buffer: 30 mins.',
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
-                                  color: AppColors.textPrimary,
+                                  color: context.movixPalette.textPrimary,
                                   height: 1.4,
                                 ),
                           ),
@@ -796,7 +796,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                 ),
               ),
 
-            const SizedBox(height: AppSpacing.xxl),
+            SizedBox(height: AppSpacing.xxl),
           ],
         ),
       ),
@@ -811,7 +811,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
           height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 4),
+        SizedBox(width: 4),
         Text(text, style: Theme.of(context).textTheme.labelSmall),
       ],
     );
@@ -836,15 +836,15 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
               Icon(
                 isSelected ? Icons.tv : Icons.tv_outlined,
                 size: 16,
-                color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                color: isSelected ? context.movixPalette.accent : context.movixPalette.textPrimary,
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: 4),
               Text(
                 screen,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: isSelected
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
+                      ? context.movixPalette.textPrimary
+                      : context.movixPalette.textSecondary,
                 ),
               ),
             ],
@@ -854,7 +854,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
           child: Container(
             height: 48,
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.movixPalette.surface,
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Stack(
@@ -871,8 +871,8 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.primary.withValues(alpha: 0.2)
-                          : AppColors.divider,
+                          ? context.movixPalette.accent.withValues(alpha: 0.2)
+                          : context.movixPalette.divider,
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Column(
@@ -885,17 +885,17 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
                             color: isSelected
-                                ? AppColors.primary
-                                : AppColors.textPrimary,
+                                ? context.movixPalette.accent
+                                : context.movixPalette.textPrimary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
                           timeStr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 9,
-                            color: AppColors.textSecondary,
+                            color: context.movixPalette.textSecondary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -954,16 +954,16 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
               child: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.08),
+                  color: context.movixPalette.accent.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                   border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.25),
+                    color: context.movixPalette.accent.withValues(alpha: 0.25),
                   ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.edit_calendar_outlined,
                   size: 16,
-                  color: AppColors.primary,
+                  color: context.movixPalette.accent,
                 ),
               ),
             ),

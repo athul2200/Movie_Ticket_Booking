@@ -20,7 +20,7 @@ class AdminButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = backgroundColor ?? AppColors.primary;
+    final bgColor = backgroundColor ?? context.movixPalette.accent;
     final textColor = isOutlined ? bgColor : AppColors.textOn(bgColor);
 
     return Opacity(
@@ -62,7 +62,7 @@ class AdminButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(icon, color: textColor, size: AppSizes.iconMd),
-          const SizedBox(width: AppSpacing.sm),
+          SizedBox(width: AppSpacing.sm),
           Text(
             text,
             style: TextStyle(

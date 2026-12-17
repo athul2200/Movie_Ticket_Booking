@@ -38,9 +38,9 @@ class _ShowtimeCardState extends State<ShowtimeCard> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.movixPalette.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider, width: 1),
+        border: Border.all(color: context.movixPalette.divider, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,12 +52,12 @@ class _ShowtimeCardState extends State<ShowtimeCard> {
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
+                decoration: BoxDecoration(
+                  color: context.movixPalette.accent,
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              SizedBox(width: AppSpacing.sm),
 
               // Theater name
               Expanded(
@@ -71,7 +71,7 @@ class _ShowtimeCardState extends State<ShowtimeCard> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              SizedBox(width: AppSpacing.sm),
 
               // Type badge (Standard)
               Container(
@@ -80,7 +80,7 @@ class _ShowtimeCardState extends State<ShowtimeCard> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.textSecondary.withValues(alpha: 0.15),
+                  color: context.movixPalette.textSecondary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
@@ -88,13 +88,13 @@ class _ShowtimeCardState extends State<ShowtimeCard> {
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    color: context.movixPalette.textSecondary,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.md),
 
           // ── Time slot chips ──
           Wrap(
@@ -117,13 +117,13 @@ class _ShowtimeCardState extends State<ShowtimeCard> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppColors.primary
-                        : AppColors.background,
+                        ? context.movixPalette.accent
+                        : context.movixPalette.background,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                     border: Border.all(
                       color: isSelected
-                          ? AppColors.primary
-                          : AppColors.chipOutline,
+                          ? context.movixPalette.accent
+                          : context.movixPalette.divider,
                       width: 1.5,
                     ),
                   ),
@@ -135,8 +135,8 @@ class _ShowtimeCardState extends State<ShowtimeCard> {
                         widget.theater.showtimes[index],
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: isSelected
-                              ? AppColors.textOnYellow
-                              : AppColors.textPrimary,
+                              ? context.movixPalette.onAccent
+                              : context.movixPalette.textPrimary,
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
                         ),

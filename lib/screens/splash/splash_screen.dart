@@ -133,7 +133,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -146,51 +146,51 @@ class _SplashScreenState extends State<SplashScreen>
                 height: 90,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.primary, width: 2.5),
+                  border: Border.all(color: context.movixPalette.accent, width: 2.5),
                   gradient: RadialGradient(
                     colors: [
-                      AppColors.primary.withValues(alpha: 0.15),
-                      AppColors.background,
+                      context.movixPalette.accent.withValues(alpha: 0.15),
+                      context.movixPalette.background,
                     ],
                   ),
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
                     'M',
                     style: TextStyle(
                       fontSize: 42,
                       fontWeight: FontWeight.w900,
-                      color: AppColors.primary,
+                      color: context.movixPalette.accent,
                       height: 1,
                     ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-            const Text(
+            SizedBox(height: 20),
+            Text(
               'MOVIX',
               style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.w900,
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
                 letterSpacing: 6,
               ),
             ),
-            const SizedBox(height: 48),
-            const SizedBox(
+            SizedBox(height: 48),
+            SizedBox(
               width: 28,
               height: 28,
               child: CircularProgressIndicator(
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
                 strokeWidth: 2.5,
               ),
             ),
-            const SizedBox(height: 16),
-            const Text(
+            SizedBox(height: 16),
+            Text(
               'Loading...',
               style: TextStyle(
-                color: AppColors.textSecondary,
+                color: context.movixPalette.textSecondary,
                 fontSize: 13,
               ),
             ),

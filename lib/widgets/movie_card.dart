@@ -40,12 +40,12 @@ class MovieCard extends StatelessWidget {
                     urlOrPath: movie.posterUrl,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => Container(
-                      color: AppColors.surface,
-                      child: const Center(
+                      color: context.movixPalette.surface,
+                      child: Center(
                         child: Icon(
                           Icons.movie,
                           size: 40,
-                          color: AppColors.textHint,
+                          color: context.movixPalette.textHint,
                         ),
                       ),
                     ),
@@ -85,7 +85,7 @@ class MovieCard extends StatelessWidget {
             movie.title,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
               fontSize: 14,
             ),
             maxLines: 1,
@@ -98,7 +98,7 @@ class MovieCard extends StatelessWidget {
             '${movie.genres.isNotEmpty ? movie.genres.first : 'Movie'} • ${movie.duration}',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               fontSize: 12,
-              color: AppColors.textSecondary,
+              color: context.movixPalette.textSecondary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

@@ -232,7 +232,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
     Color? activeColor,
   }) {
     final isSelected = _selectedScheduleFilter == label;
-    final color = activeColor ?? AppColors.primary;
+    final color = activeColor ?? context.movixPalette.accent;
     final onSelectedColor = AppColors.textOn(color);
     return GestureDetector(
       onTap: () {
@@ -244,10 +244,10 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? color : AppColors.surface,
+          color: isSelected ? color : context.movixPalette.surface,
           borderRadius: BorderRadius.circular(AppRadius.full),
           border: Border.all(
-            color: isSelected ? color : AppColors.divider,
+            color: isSelected ? color : context.movixPalette.divider,
             width: 1,
           ),
           boxShadow: isSelected
@@ -267,31 +267,31 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
               Icon(
                 icon,
                 size: 14,
-                color: isSelected ? onSelectedColor : AppColors.textSecondary,
+                color: isSelected ? onSelectedColor : context.movixPalette.textSecondary,
               ),
-              const SizedBox(width: 5),
+              SizedBox(width: 5),
             ],
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? onSelectedColor : AppColors.textPrimary,
+                color: isSelected ? onSelectedColor : context.movixPalette.textPrimary,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 fontSize: 13,
               ),
             ),
-            const SizedBox(width: 6),
+            SizedBox(width: 6),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: isSelected
                     ? onSelectedColor.withValues(alpha: 0.25)
-                    : AppColors.background,
+                    : context.movixPalette.background,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),
               child: Text(
                 '$count',
                 style: TextStyle(
-                  color: isSelected ? onSelectedColor : AppColors.textSecondary,
+                  color: isSelected ? onSelectedColor : context.movixPalette.textSecondary,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
@@ -309,10 +309,10 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
     final totalAdded = _theaterMovieCount;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       appBar: AdminAppBar(title: widget.theaterName),
       body: RefreshIndicator(
-        color: AppColors.primary,
+        color: context.movixPalette.accent,
         onRefresh: () => _loadOwnerMovies(showSpinner: false),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -332,10 +332,10 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                         style: Theme.of(context).textTheme.headlineLarge
                             ?.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
+                              color: context.movixPalette.textPrimary,
                             ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(height: AppSpacing.xs),
                       Text(
                         'All movies added to your theater catalog.',
                         style: Theme.of(context).textTheme.bodyMedium,
@@ -345,11 +345,11 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                 ),
                 ElevatedButton.icon(
                   onPressed: () => _openMovieForm(),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add Movie'),
+                  icon: Icon(Icons.add, size: 18),
+                  label: Text('Add Movie'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.textBlack,
+                    backgroundColor: context.movixPalette.accent,
+                    foregroundColor: context.movixPalette.onAccent,
                     minimumSize: const Size(0, 50),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -362,7 +362,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            SizedBox(height: AppSpacing.lg),
 
             // ── Schedule Status Filters ──
             if (_theaterMovieCount > 0) ...[
@@ -385,7 +385,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              SizedBox(height: AppSpacing.lg),
             ],
 
             // ── Added Movies Title & Count Badge ──
@@ -404,34 +404,34 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: context.movixPalette.surface,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
                     '${movies.length} ${movies.length == 1 ? "Movie" : "Movies"}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            SizedBox(height: AppSpacing.lg),
 
             // ── Movies List ──
             if (_isLoading && _ownerMovies.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl * 2),
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CircularProgressIndicator(color: AppColors.primary),
+                      CircularProgressIndicator(color: context.movixPalette.accent),
                       SizedBox(height: AppSpacing.md),
                       Text(
                         'Loading your movies...',
-                        style: TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: context.movixPalette.textSecondary),
                       ),
                     ],
                   ),
@@ -443,7 +443,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: context.movixPalette.surface,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
                       color: Colors.red.shade400.withValues(alpha: 0.6),
@@ -456,16 +456,16 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                         size: 48,
                         color: Colors.red.shade400,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(height: AppSpacing.md),
                       Text(
                         'Unable to load movies',
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: context.movixPalette.textPrimary,
                             ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(height: AppSpacing.xs),
                       Text(
                         _errorMessage!,
                         textAlign: TextAlign.center,
@@ -473,14 +473,14 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                           color: Colors.red.shade300,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.lg),
+                      SizedBox(height: AppSpacing.lg),
                       ElevatedButton.icon(
                         onPressed: () => _loadOwnerMovies(),
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Retry'),
+                        icon: Icon(Icons.refresh),
+                        label: Text('Retry'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.textBlack,
+                          backgroundColor: context.movixPalette.accent,
+                          foregroundColor: context.movixPalette.onAccent,
                         ),
                       ),
                     ],
@@ -501,9 +501,9 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                             ? Icons.task_alt_outlined
                             : Icons.movie_outlined,
                         size: 56,
-                        color: AppColors.textHint,
+                        color: context.movixPalette.textHint,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(height: AppSpacing.md),
                       Text(
                         totalAdded == 0
                             ? 'No movies added yet'
@@ -515,10 +515,10 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: context.movixPalette.textPrimary,
                             ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(height: AppSpacing.xs),
                       Text(
                         totalAdded == 0
                             ? 'No movie matched this owner and theater. A row may still exist if its owner_id or theater_id differs, or if Supabase RLS filtered it. Check public.movies for owner_id="${_shortId(AuthService.instance.currentUserId ?? '')}" and theater_id="${widget.theaterName}".\n\nUse Add Movie above to add a title to this theater catalog.'
@@ -529,18 +529,18 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                             : 'No movies match the selected filters.',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: context.movixPalette.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.lg),
+                      SizedBox(height: AppSpacing.lg),
                       if (totalAdded == 0)
                         ElevatedButton.icon(
                           onPressed: () => _openMovieForm(),
-                          icon: const Icon(Icons.add),
-                          label: const Text('Add Movie'),
+                          icon: Icon(Icons.add),
+                          label: Text('Add Movie'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.textBlack,
+                            backgroundColor: context.movixPalette.accent,
+                            foregroundColor: context.movixPalette.onAccent,
                           ),
                         )
                       else if (_selectedScheduleFilter == 'Scheduled' &&
@@ -556,11 +556,11 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                               ),
                             ).then((_) => setState(() {}));
                           },
-                          icon: const Icon(Icons.calendar_today, size: 18),
-                          label: const Text('Schedule Shows'),
+                          icon: Icon(Icons.calendar_today, size: 18),
+                          label: Text('Schedule Shows'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
+                            backgroundColor: context.movixPalette.accent,
+                            foregroundColor: context.movixPalette.onAccent,
                           ),
                         )
                       else if (_selectedScheduleFilter != 'All')
@@ -570,8 +570,8 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                               _selectedScheduleFilter = 'All';
                             });
                           },
-                          icon: const Icon(Icons.clear_all, size: 18),
-                          label: const Text('Reset Filters'),
+                          icon: Icon(Icons.clear_all, size: 18),
+                          label: Text('Reset Filters'),
                         ),
                     ],
                   ),
@@ -601,18 +601,18 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                       final confirm = await showDialog<bool>(
                         context: context,
                         builder: (_) => AlertDialog(
-                          title: const Text('Remove Movie'),
+                          title: Text('Remove Movie'),
                           content: Text(
                             'Remove "${movie.title}" from catalog?',
                           ),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(context, false),
-                              child: const Text('Cancel'),
+                              child: Text('Cancel'),
                             ),
                             TextButton(
                               onPressed: () => Navigator.pop(context, true),
-                              child: const Text(
+                              child: Text(
                                 'Remove',
                                 style: TextStyle(color: Colors.red),
                               ),
@@ -660,7 +660,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                               content: Text(
                                 '"${movie.title}" removed successfully.',
                               ),
-                              backgroundColor: AppColors.primary,
+                              backgroundColor: context.movixPalette.accent,
                             ),
                           );
                         }
@@ -669,7 +669,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                   ),
                 );
               }),
-            const SizedBox(height: AppSpacing.xxl),
+            SizedBox(height: AppSpacing.xxl),
           ],
         ),
       ),
@@ -686,7 +686,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: context.movixPalette.background,
         borderRadius: BorderRadius.circular(AppRadius.md),
         boxShadow: [
           BoxShadow(
@@ -712,12 +712,12 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
                     height: 140,
-                    color: AppColors.surface,
-                    child: const Center(
+                    color: context.movixPalette.surface,
+                    child: Center(
                       child: Icon(
                         Icons.movie,
                         size: 40,
-                        color: AppColors.textHint,
+                        color: context.movixPalette.textHint,
                       ),
                     ),
                   ),
@@ -745,19 +745,19 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                           Container(
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),
                           ),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4),
                         ] else ...[
-                          const Icon(
+                          Icon(
                             Icons.schedule,
                             size: 11,
                             color: Colors.white,
                           ),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4),
                         ],
                         Text(
                           badgeText,
@@ -783,7 +783,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                       color: Colors.black.withValues(alpha: 0.6),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.delete_outline,
                       color: Colors.white,
                       size: 16,
@@ -812,13 +812,13 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
+                          SizedBox(height: 2),
                           Text(
                             '${movie.duration} • ${movie.genres.isNotEmpty ? movie.genres.first : "General"}',
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           if (movie.theaters.isNotEmpty) ...[
-                            const SizedBox(height: 6),
+                            SizedBox(height: 6),
                             Wrap(
                               spacing: 4,
                               runSpacing: 4,
@@ -830,7 +830,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                                         vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.primary.withValues(
+                                        color: context.movixPalette.accent.withValues(
                                           alpha: 0.1,
                                         ),
                                         borderRadius: BorderRadius.circular(
@@ -839,10 +839,10 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                                       ),
                                       child: Text(
                                         th,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
-                                          color: AppColors.primary,
+                                          color: context.movixPalette.accent,
                                         ),
                                       ),
                                     ),
@@ -858,11 +858,11 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                     // Edit metadata button
                     ElevatedButton.icon(
                       onPressed: onEdit,
-                      icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: const Text('Edit'),
+                      icon: Icon(Icons.edit_outlined, size: 16),
+                      label: Text('Edit'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.surface,
-                        foregroundColor: AppColors.primary,
+                        backgroundColor: context.movixPalette.surface,
+                        foregroundColor: context.movixPalette.accent,
                         elevation: 0,
                         minimumSize: const Size(0, 40),
                         padding: const EdgeInsets.symmetric(
@@ -872,7 +872,7 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                           side: BorderSide(
-                            color: AppColors.primary.withValues(alpha: 0.3),
+                            color: context.movixPalette.accent.withValues(alpha: 0.3),
                           ),
                         ),
                       ),
@@ -881,16 +881,16 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                 ),
                 // Edit Schedule button — only for scheduled movies
                 if (onEditSchedule != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(height: AppSpacing.sm),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: onEditSchedule,
-                      icon: const Icon(Icons.edit_calendar_outlined, size: 16),
-                      label: const Text('Edit Schedule'),
+                      icon: Icon(Icons.edit_calendar_outlined, size: 16),
+                      label: Text('Edit Schedule'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF16A34A),
-                        side: const BorderSide(
+                        side: BorderSide(
                           color: Color(0xFF16A34A),
                           width: 1.2,
                         ),
@@ -940,16 +940,16 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
               (line) => Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.schedule,
                     size: 12,
                     color: Color(0xFF16A34A),
                   ),
-                  const SizedBox(width: 4),
+                  SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       line,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         color: Color(0xFF16A34A),
                         fontWeight: FontWeight.w500,

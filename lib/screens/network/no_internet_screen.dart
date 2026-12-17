@@ -31,7 +31,7 @@ class _NoInternetScreenState extends State<NoInternetScreen> {
       Navigator.pushReplacementNamed(context, AppRouter.splash);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Still no internet connection.'),
           backgroundColor: Colors.redAccent,
           duration: Duration(seconds: 2),
@@ -43,7 +43,7 @@ class _NoInternetScreenState extends State<NoInternetScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -52,7 +52,7 @@ class _NoInternetScreenState extends State<NoInternetScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+                  icon: Icon(Icons.arrow_back, color: context.movixPalette.textPrimary),
                   onPressed: () {
                     if (Navigator.canPop(context)) {
                       Navigator.pop(context);
@@ -70,50 +70,50 @@ class _NoInternetScreenState extends State<NoInternetScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
+              Icon(
                 Icons.cloud_off_rounded,
                 size: 100,
-                color: AppColors.textSecondary,
+                color: context.movixPalette.textSecondary,
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               Text(
                 'No Internet Connection',
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: AppColors.textPrimary,
+                      color: context.movixPalette.textPrimary,
                     ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               Text(
                 'Please check your internet connection and try again.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                     ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 32),
+              SizedBox(height: 32),
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
                   onPressed: _isChecking ? null : _retryConnection,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.textWhite,
+                    backgroundColor: context.movixPalette.accent,
+                    foregroundColor: context.movixPalette.onAccent,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   child: _isChecking
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 24,
                           width: 24,
                           child: CircularProgressIndicator(
-                            color: AppColors.textWhite,
+                            color: context.movixPalette.onAccent,
                             strokeWidth: 2,
                           ),
                         )
-                      : const Text(
+                      : Text(
                           'Retry',
                           style: TextStyle(
                             fontSize: 16,

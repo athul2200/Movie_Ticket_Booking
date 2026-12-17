@@ -40,7 +40,7 @@ class BottomNavBarState extends State<BottomNavBar> {
       body: IndexedStack(index: _currentIndex, children: _screens),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: context.movixPalette.background,
           boxShadow: [
             BoxShadow(
               color: AppColors.shadowColor,

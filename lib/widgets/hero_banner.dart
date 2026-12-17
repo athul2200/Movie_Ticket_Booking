@@ -80,11 +80,11 @@ class _HeroBannerState extends State<HeroBanner> {
               child: AnimatedSmoothIndicator(
                 activeIndex: _currentPage,
                 count: widget.movies.length,
-                effect: const ExpandingDotsEffect(
+                effect: ExpandingDotsEffect(
                   dotHeight: 6,
                   dotWidth: 6,
-                  activeDotColor: AppColors.primary,
-                  dotColor: AppColors.textHint,
+                  activeDotColor: context.movixPalette.accent,
+                  dotColor: context.movixPalette.textHint,
                   expansionFactor: 3,
                   spacing: 6,
                 ),
@@ -116,9 +116,9 @@ class _BannerSlide extends StatelessWidget {
             urlOrPath: movie.bannerUrl.isNotEmpty ? movie.bannerUrl : movie.posterUrl,
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) => Container(
-              color: AppColors.textPrimary,
-              child: const Center(
-                child: Icon(Icons.movie, size: 64, color: AppColors.textHint),
+              color: context.movixPalette.textPrimary,
+              child: Center(
+                child: Icon(Icons.movie, size: 64, color: context.movixPalette.textHint),
               ),
             ),
           ),
@@ -126,7 +126,7 @@ class _BannerSlide extends StatelessWidget {
 
         // ── Gradient overlay (dark at bottom) ──
         Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -164,14 +164,14 @@ class _BannerSlide extends StatelessWidget {
                     child: Text(
                       genre,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.genreTagText,
+                        color: context.movixPalette.accentOnMedia,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   );
                 }).toList(),
               ),
-              const SizedBox(height: AppSpacing.md),
+              SizedBox(height: AppSpacing.md),
 
               // Movie title
               Text(
@@ -182,7 +182,7 @@ class _BannerSlide extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: AppSpacing.xs),
+              SizedBox(height: AppSpacing.xs),
 
               // Description
               Text(
@@ -193,7 +193,7 @@ class _BannerSlide extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: AppSpacing.lg),
+              SizedBox(height: AppSpacing.lg),
 
               // Book Now button
               SizedBox(
@@ -201,8 +201,8 @@ class _BannerSlide extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: onBookNow,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.textOnYellow,
+                    backgroundColor: context.movixPalette.accent,
+                    foregroundColor: context.movixPalette.onAccent,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
@@ -212,7 +212,7 @@ class _BannerSlide extends StatelessWidget {
                   child: Text(
                     'Book Now',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: AppColors.textOnYellow,
+                          color: context.movixPalette.onAccent,
                           fontWeight: FontWeight.w700,
                         ),
                   ),

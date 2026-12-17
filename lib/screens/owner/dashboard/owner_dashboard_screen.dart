@@ -28,14 +28,14 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.movixPalette.surface,
       appBar: AdminAppBar(
         title: widget.theaterName,
         // Logout icon injected via the existing 'actions' parameter.
         // No bottom-nav restructuring required.
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout, color: AppColors.textSecondary),
+            icon: Icon(Icons.logout, color: context.movixPalette.textSecondary),
             tooltip: 'Sign Out',
             onPressed: () async {
               await AuthService.instance.logout();
@@ -57,21 +57,21 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
             Text(
               'THEATER MANAGER DASHBOARD',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.2,
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
+            SizedBox(height: AppSpacing.xs),
             Text(
               'Welcome back,\n${widget.theaterName}',
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+                color: context.movixPalette.textPrimary,
                 height: 1.1,
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            SizedBox(height: AppSpacing.lg),
 
             // ── Action Buttons ──
             Row(
@@ -93,7 +93,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     icon: Icons.add,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () {
@@ -104,23 +104,23 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                         ),
                       ).then((_) => setState(() {}));
                     },
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.calendar_today,
                       size: 18,
-                      color: AppColors.textPrimary,
+                      color: context.movixPalette.textPrimary,
                     ),
                     label: Text(
                       'Schedule\nShows',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: context.movixPalette.textPrimary,
                         fontSize: 13,
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.background,
+                      backgroundColor: context.movixPalette.background,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      side: const BorderSide(color: AppColors.divider),
+                      side: BorderSide(color: context.movixPalette.divider),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
@@ -129,7 +129,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xl),
+            SizedBox(height: AppSpacing.xl),
 
             // ── Stats Grid ──
             _buildStatCard(
@@ -146,7 +146,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 );
               },
             ),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.md),
             Builder(
               builder: (context) {
                 final totalMoviesCount = MockData.allMovies.where((m) =>
@@ -162,20 +162,20 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                 );
               },
             ),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.md),
             _buildStatCard(
               icon: Icons.calendar_today_outlined,
               title: 'Today\'s Shows',
               value: '42',
               badgeText: 'Today',
             ),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.md),
 
             // Total Revenue Card
             Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
-                color: AppColors.primaryDark,
+                color: context.movixPalette.accent,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
               child: Row(
@@ -187,12 +187,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.account_balance_wallet_outlined,
-                            color: AppColors.textBlack,
+                            color: context.movixPalette.onAccent,
                             size: 20,
                           ),
-                          const SizedBox(width: AppSpacing.sm),
+                          SizedBox(width: AppSpacing.sm),
                           Text(
                             'Total Revenue',
                             style: Theme.of(context).textTheme.bodyMedium
@@ -204,12 +204,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(height: AppSpacing.sm),
                       Text(
                         '\$14.2k',
                         style: Theme.of(context).textTheme.headlineLarge
                             ?.copyWith(
-                              color: AppColors.textBlack,
+                              color: context.movixPalette.onAccent,
                               fontWeight: FontWeight.w800,
                             ),
                       ),
@@ -227,14 +227,14 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     child: Text(
                       'Daily Est',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.textBlack,
+                        color: context.movixPalette.onAccent,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 100), // padding for FAB
+            SizedBox(height: 100), // padding for FAB
           ],
         ),
       ),
@@ -253,7 +253,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: context.movixPalette.background,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           boxShadow: [
             BoxShadow(
@@ -271,12 +271,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
               children: [
                 Row(
                   children: [
-                    Icon(icon, color: AppColors.primary, size: 20),
-                    const SizedBox(width: AppSpacing.sm),
+                    Icon(icon, color: context.movixPalette.accent, size: 20),
+                    SizedBox(width: AppSpacing.sm),
                     Text(title, style: Theme.of(context).textTheme.bodyMedium),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                SizedBox(height: AppSpacing.xs),
                 Text(
                   value,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -288,7 +288,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.movixPalette.surface,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Text(

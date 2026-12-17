@@ -78,7 +78,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
     final upcomingMovies = _filteredUpcomingMovies;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -97,16 +97,16 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.15),
+                            color: context.movixPalette.accent.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.upcoming,
-                            color: AppColors.primary,
+                            color: context.movixPalette.accent,
                             size: 24,
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.md),
+                        SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,15 +118,15 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                                     .headlineMedium
                                     ?.copyWith(
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.textPrimary,
+                                      color: context.movixPalette.textPrimary,
                                     ),
                               ),
-                              const SizedBox(height: 2),
+                              SizedBox(height: 2),
                               Text(
                                 'Owner added releases coming soon',
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(
-                                      color: AppColors.textSecondary,
+                                      color: context.movixPalette.textSecondary,
                                       fontSize: 12,
                                     ),
                               ),
@@ -139,51 +139,51 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.surface,
+                            color: context.movixPalette.surface,
                             borderRadius: BorderRadius.circular(AppRadius.full),
                             border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.3),
+                              color: context.movixPalette.accent.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Text(
                             '${upcomingMovies.length} ${upcomingMovies.length == 1 ? "Movie" : "Movies"}',
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
-                                  color: AppColors.primary,
+                                  color: context.movixPalette.accent,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(height: AppSpacing.md),
 
                     // ── Search Field (collapsible / toggleable) ──
                     if (_isSearching) ...[
                       TextField(
                         controller: _searchController,
                         autofocus: true,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.movixPalette.textPrimary,
                           fontSize: 14,
                         ),
                         onChanged: (val) =>
                             setState(() => _searchQuery = val.trim()),
                         decoration: InputDecoration(
                           hintText: 'Search upcoming movies...',
-                          hintStyle: const TextStyle(
-                            color: AppColors.textHint,
+                          hintStyle: TextStyle(
+                            color: context.movixPalette.textHint,
                             fontSize: 13,
                           ),
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.search,
-                            color: AppColors.primary,
+                            color: context.movixPalette.accent,
                             size: 20,
                           ),
                           suffixIcon: IconButton(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.clear,
-                              color: AppColors.textSecondary,
+                              color: context.movixPalette.textSecondary,
                               size: 18,
                             ),
                             onPressed: () {
@@ -195,7 +195,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                             },
                           ),
                           filled: true,
-                          fillColor: AppColors.surface,
+                          fillColor: context.movixPalette.surface,
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: 10,
                             horizontal: 16,
@@ -206,14 +206,14 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.md),
-                            borderSide: const BorderSide(
-                              color: AppColors.primary,
+                            borderSide: BorderSide(
+                              color: context.movixPalette.accent,
                               width: 1.5,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(height: AppSpacing.md),
                     ],
                   ],
                 ),
@@ -252,29 +252,29 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                         Container(
                           padding: const EdgeInsets.all(AppSpacing.lg),
                           decoration: BoxDecoration(
-                            color: AppColors.surface,
+                            color: context.movixPalette.surface,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.2),
+                              color: context.movixPalette.accent.withValues(alpha: 0.2),
                               width: 1.5,
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.upcoming_outlined,
                             size: 56,
-                            color: AppColors.primary,
+                            color: context.movixPalette.accent,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        SizedBox(height: AppSpacing.lg),
                         Text(
                           'No Upcoming Movies',
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(
-                                color: AppColors.textPrimary,
+                                color: context.movixPalette.textPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(height: AppSpacing.xs),
                       ],
                     ),
                   ),
@@ -319,28 +319,28 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                 Navigator.pushReplacementNamed(context, '/home');
               }
             },
-            child: const Icon(
+            child: Icon(
               Icons.arrow_back,
               size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          SizedBox(width: AppSpacing.md),
 
           // ── Location pin ──
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.location_on,
                 size: AppSizes.iconMd,
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
               ),
-              const SizedBox(width: AppSpacing.xs),
+              SizedBox(width: AppSpacing.xs),
               Text(
                 'Los Angeles, CA',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textPrimary,
+                  color: context.movixPalette.textPrimary,
                   fontWeight: FontWeight.w500,
                   fontSize: 12,
                 ),
@@ -354,7 +354,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
           Text(
             'Movix',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
+              color: context.movixPalette.accent,
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
@@ -376,7 +376,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
             child: Icon(
               _isSearching ? Icons.close : Icons.search,
               size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
             ),
           ),
         ],
@@ -388,9 +388,9 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
   Widget _buildUpcomingMovieCard(BuildContext context, MovieModel movie) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.movixPalette.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider.withValues(alpha: 0.6)),
+        border: Border.all(color: context.movixPalette.divider.withValues(alpha: 0.6)),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadowColor.withValues(alpha: 0.1),
@@ -418,12 +418,12 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
                     height: 160,
-                    color: AppColors.cardBackground,
-                    child: const Center(
+                    color: context.movixPalette.card,
+                    child: Center(
                       child: Icon(
                         Icons.movie,
                         size: 48,
-                        color: AppColors.textHint,
+                        color: context.movixPalette.textHint,
                       ),
                     ),
                   ),
@@ -433,7 +433,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
               // Top dark gradient overlay for badge readability
               Positioned.fill(
                 child: Container(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(AppRadius.lg),
                     ),
@@ -461,18 +461,22 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: context.movixPalette.accent,
                     borderRadius: BorderRadius.circular(AppRadius.full),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.stars, size: 12, color: Colors.black),
-                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.stars,
+                        size: 12,
+                        color: context.movixPalette.onAccent,
+                      ),
+                      SizedBox(width: 4),
                       Text(
                         'COMING SOON',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Colors.black,
+                          color: context.movixPalette.onAccent,
                           fontWeight: FontWeight.w800,
                           fontSize: 10,
                           letterSpacing: 0.5,
@@ -501,7 +505,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                   ),
                   child: Text(
                     movie.certification.isNotEmpty ? movie.certification : 'UA',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                       fontSize: 11,
@@ -528,36 +532,36 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.access_time,
                           size: 14,
-                          color: AppColors.primary,
+                          color: context.movixPalette.accent,
                         ),
-                        const SizedBox(width: 4),
+                        SizedBox(width: 4),
                         Text(
                           movie.duration.isNotEmpty
                               ? movie.duration
                               : 'Duration TBD',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white70,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                         if (movie.genres.isNotEmpty) ...[
-                          const SizedBox(width: 8),
-                          const Text(
+                          SizedBox(width: 8),
+                          Text(
                             '•',
                             style: TextStyle(color: Colors.white54),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           Text(
                             movie.genres.join(', '),
-                            style: const TextStyle(
-                              color: AppColors.primary,
+                            style: TextStyle(
+                              color: context.movixPalette.accent,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -583,31 +587,31 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                       ? movie.description
                       : 'No detailed synopsis provided yet for this upcoming title.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.movixPalette.textSecondary,
                     height: 1.4,
                     fontSize: 13,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: AppSpacing.md),
+                SizedBox(height: AppSpacing.md),
 
                 // Theater Listing Badge
                 if (movie.theaters.isNotEmpty)
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.theater_comedy_outlined,
                         size: 14,
-                        color: AppColors.textHint,
+                        color: context.movixPalette.textHint,
                       ),
-                      const SizedBox(width: 6),
+                      SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           'Added at: ${movie.theaters.join(", ")}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
-                                color: AppColors.textHint,
+                                color: context.movixPalette.textHint,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -617,7 +621,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                       ),
                     ],
                   ),
-                const SizedBox(height: AppSpacing.md),
+                SizedBox(height: AppSpacing.md),
 
                 // ── Action Buttons Row ──
                 Row(
@@ -657,16 +661,16 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                             }
                           }
                         },
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.play_circle_fill,
                           size: 18,
-                          color: AppColors.primary,
+                          color: context.movixPalette.accent,
                         ),
-                        label: const Text('Trailer'),
+                        label: Text('Trailer'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          side: const BorderSide(
-                            color: AppColors.primary,
+                          foregroundColor: context.movixPalette.accent,
+                          side: BorderSide(
+                            color: context.movixPalette.accent,
                             width: 1.2,
                           ),
                           padding: const EdgeInsets.symmetric(
@@ -678,7 +682,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      SizedBox(width: AppSpacing.sm),
                     ],
 
                     // View Details button
@@ -691,17 +695,17 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
                             arguments: movie,
                           );
                         },
-                        icon: const Icon(Icons.info_outline, size: 18),
-                        label: const Text('View Details'),
+                        icon: Icon(Icons.info_outline, size: 18),
+                        label: Text('View Details'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.surface,
-                          foregroundColor: AppColors.textPrimary,
+                          backgroundColor: context.movixPalette.surface,
+                          foregroundColor: context.movixPalette.textPrimary,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppRadius.md),
                             side: BorderSide(
-                              color: AppColors.divider.withValues(alpha: 0.8),
+                              color: context.movixPalette.divider.withValues(alpha: 0.8),
                             ),
                           ),
                         ),

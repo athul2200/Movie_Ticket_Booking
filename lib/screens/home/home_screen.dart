@@ -6,7 +6,6 @@ import 'package:booking/models/movie_model.dart';
 import 'package:booking/widgets/hero_banner.dart';
 import 'package:booking/widgets/category_chips.dart';
 import 'package:booking/widgets/movie_card.dart';
-import 'package:booking/widgets/app_image.dart';
 import 'package:booking/screens/upcoming/upcoming_screen.dart';
 import 'package:booking/services/auth_service.dart';
 import 'package:booking/services/supabase_catalog_service.dart';
@@ -105,16 +104,8 @@ class _HomeScreenState extends State<HomeScreen> {
         : scheduledMovies;
     final featured = MockData.deduplicateMovies(featuredRaw);
 
-    // Active unscheduled movies for the Upcoming Movies section
-    final unscheduledMovies = MockData.allMovies.where((m) {
-      final isOwnerAddedActive = m.isActive;
-      final isNotScheduled = !MockData.isMovieScheduled(m.title);
-      return isOwnerAddedActive && isNotScheduled;
-    }).toList();
-    final upcomingMovies = MockData.deduplicateMovies(unscheduledMovies);
-
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -142,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // ── Upcoming Movies Card ──
             SliverToBoxAdapter(
-              child: _buildUpcomingMoviesCard(context, upcomingMovies),
+              child: _buildUpcomingMoviesCard(context),
             ),
 
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
@@ -177,25 +168,25 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.movie_outlined,
                           size: 64,
-                          color: AppColors.textHint,
+                          color: context.movixPalette.textHint,
                         ),
-                        const SizedBox(height: AppSpacing.md),
+                        SizedBox(height: AppSpacing.md),
                         Text(
                           'No movies available',
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(
-                                color: AppColors.textPrimary,
+                                color: context.movixPalette.textPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(height: AppSpacing.xs),
                         Text(
                           'Check back later for new releases and showtimes.',
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: AppColors.textSecondary),
+                              ?.copyWith(color: context.movixPalette.textSecondary),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -249,37 +240,20 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Row(
         children: [
-          // ── Back Button ──
-          GestureDetector(
-            onTap: () {
-              if (Navigator.canPop(context)) {
-                Navigator.pop(context);
-              } else {
-                Navigator.pushReplacementNamed(context, '/');
-              }
-            },
-            child: const Icon(
-              Icons.arrow_back,
-              size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-
           // ── Location ──
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.location_on,
                 size: AppSizes.iconMd,
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
               ),
-              const SizedBox(width: AppSpacing.xs),
+              SizedBox(width: AppSpacing.xs),
               Text(
                 'Los Angeles, CA',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textPrimary,
+                  color: context.movixPalette.textPrimary,
                   fontWeight: FontWeight.w500,
                   fontSize: 12,
                 ),
@@ -293,7 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(
             'Movix',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
+              color: context.movixPalette.accent,
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
@@ -306,10 +280,10 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () {
               // TODO: Navigate to search
             },
-            child: const Icon(
+            child: Icon(
               Icons.search,
               size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
             ),
           ),
         ],
@@ -318,10 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Upcoming Movies Section represented as a sleek Card
-  Widget _buildUpcomingMoviesCard(
-    BuildContext context,
-    List<MovieModel> movies,
-  ) {
+  Widget _buildUpcomingMoviesCard(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: GestureDetector(
@@ -334,10 +305,10 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.movixPalette.surface,
             borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.25),
+              color: context.movixPalette.accent.withValues(alpha: 0.25),
               width: 1.2,
             ),
             boxShadow: [
@@ -348,166 +319,53 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              // ── Top Header Row ──
-              Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primary,
-                          AppColors.primary.withValues(alpha: 0.75),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.upcoming,
-                      color: Colors.black,
-                      size: 24,
-                    ),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      context.movixPalette.accent,
+                      context.movixPalette.accent.withValues(alpha: 0.75),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              'Upcoming Movies',
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.textPrimary,
-                                    fontSize: 16,
-                                  ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(
-                                  alpha: 0.15,
-                                ),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.full,
-                                ),
-                                border: Border.all(
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.3,
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                '${movies.length}',
-                                style: Theme.of(context).textTheme.labelSmall
-                                    ?.copyWith(
-                                      color: AppColors.primary,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 11,
-                                    ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          movies.isNotEmpty
-                              ? '${movies.length} ${movies.length == 1 ? "movie" : "movies"} coming soon to theaters'
-                              : 'Explore releases coming soon to theaters',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: AppColors.textSecondary,
-                                fontSize: 12,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(
-                    Icons.arrow_forward_ios,
-                    size: 14,
-                    color: AppColors.primary,
-                  ),
-                ],
-              ),
-
-              // ── Preview Posters Row (if movies exist) ──
-              if (movies.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.md),
-                const Divider(color: AppColors.divider, height: 1),
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    // Preview posters
-                    Expanded(
-                      child: Row(
-                        children: movies.take(4).map((m) {
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                              child: SizedBox(
-                                width: 44,
-                                height: 58,
-                                child: AppImage(
-                                  urlOrPath: m.posterUrl,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Container(
-                                    color: AppColors.cardBackground,
-                                    child: const Icon(
-                                      Icons.movie,
-                                      size: 16,
-                                      color: AppColors.textHint,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'View All',
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
-                        ),
-                        SizedBox(width: 4),
-                        Icon(
-                          Icons.arrow_forward,
-                          size: 14,
-                          color: AppColors.primary,
-                        ),
-                      ],
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  boxShadow: [
+                    BoxShadow(
+                      color: context.movixPalette.accent.withValues(alpha: 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),
-              ],
+                child: Icon(
+                  Icons.upcoming,
+                  color: context.movixPalette.onAccent,
+                  size: 24,
+                ),
+              ),
+              SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  'Upcoming Movies',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: context.movixPalette.textPrimary,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_ios,
+                size: 14,
+                color: context.movixPalette.accent,
+              ),
             ],
           ),
         ),

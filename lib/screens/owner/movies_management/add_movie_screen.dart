@@ -183,12 +183,12 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
 
     if (_posterSource == 'URL' && _posterUrlCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a poster URL.')),
+        SnackBar(content: Text('Please enter a poster URL.')),
       );
       return;
     } else if (_posterSource == 'Upload' && _uploadedPosterPath == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Please select a poster image from device.'),
         ),
       );
@@ -283,9 +283,12 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
         }
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Movie updated successfully!'),
-              backgroundColor: AppColors.primary,
+            SnackBar(
+              content: Text(
+                'Movie updated successfully!',
+                style: TextStyle(color: context.movixPalette.onAccent),
+              ),
+              backgroundColor: context.movixPalette.accent,
             ),
           );
           Navigator.pop(context, true);
@@ -388,9 +391,12 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Movie added successfully!'),
-              backgroundColor: AppColors.primary,
+            SnackBar(
+              content: Text(
+                'Movie added successfully!',
+                style: TextStyle(color: context.movixPalette.onAccent),
+              ),
+              backgroundColor: context.movixPalette.accent,
             ),
           );
           Navigator.pop(context, true);
@@ -408,7 +414,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
     final isEdit = widget.movieToEdit != null;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       appBar: AdminAppBar(title: isEdit ? 'Edit Movie' : 'Add New Movie'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -422,33 +428,33 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 isEdit ? 'Edit Movie Details' : 'Enter Movie Details',
                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+                  color: context.movixPalette.textPrimary,
                 ),
               ),
-              const SizedBox(height: AppSpacing.xs),
+              SizedBox(height: AppSpacing.xs),
               Text(
                 'Fill in the information below to ${isEdit ? "update" : "add"} a movie for ${widget.theaterName}.',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: AppSpacing.xl),
+              SizedBox(height: AppSpacing.xl),
 
               // ── Movie Name ──
               Text('Movie Name', style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: AppSpacing.xs),
+              SizedBox(height: AppSpacing.xs),
               AdminTextField(
                 controller: _titleCtrl,
                 hintText: 'e.g. Interstellar',
                 validator: (val) =>
                     val == null || val.isEmpty ? 'Required' : null,
               ),
-              const SizedBox(height: AppSpacing.md),
+              SizedBox(height: AppSpacing.md),
 
               // ── Description ──
               Text(
                 'Movie Description',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: AppSpacing.xs),
+              SizedBox(height: AppSpacing.xs),
               AdminTextField(
                 controller: _descriptionCtrl,
                 hintText: 'Enter synopsis or overview...',
@@ -456,14 +462,14 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 validator: (val) =>
                     val == null || val.isEmpty ? 'Required' : null,
               ),
-              const SizedBox(height: AppSpacing.md),
+              SizedBox(height: AppSpacing.md),
 
               // ── Poster Selection ──
               Text(
                 'Movie Poster',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: AppSpacing.xs),
+              SizedBox(height: AppSpacing.xs),
               Row(
                 children: [
                   // ignore: deprecated_member_use
@@ -471,32 +477,32 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                     value: 'URL',
                     // ignore: deprecated_member_use
                     groupValue: _posterSource,
-                    activeColor: AppColors.primary,
+                    activeColor: context.movixPalette.accent,
                     // ignore: deprecated_member_use
                     onChanged: (val) => setState(() => _posterSource = val!),
                   ),
-                  const Text('Image URL'),
-                  const SizedBox(width: AppSpacing.md),
+                  Text('Image URL'),
+                  SizedBox(width: AppSpacing.md),
                   // ignore: deprecated_member_use
                   Radio<String>(
                     value: 'Upload',
                     // ignore: deprecated_member_use
                     groupValue: _posterSource,
-                    activeColor: AppColors.primary,
+                    activeColor: context.movixPalette.accent,
                     // ignore: deprecated_member_use
                     onChanged: (val) => setState(() => _posterSource = val!),
                   ),
-                  const Text('Upload from Device'),
+                  Text('Upload from Device'),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xs),
+              SizedBox(height: AppSpacing.xs),
               if (_posterSource == 'URL')
                 AdminTextField(
                   controller: _posterUrlCtrl,
                   hintText: 'https://example.com/poster.jpg',
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.link,
-                    color: AppColors.textSecondary,
+                    color: context.movixPalette.textSecondary,
                     size: 20,
                   ),
                 )
@@ -510,21 +516,21 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                       horizontal: AppSpacing.md,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.surface,
+                      color: context.movixPalette.surface,
                       borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.4),
+                        color: context.movixPalette.accent.withValues(alpha: 0.4),
                         width: 1.5,
                       ),
                     ),
                     child: Column(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.cloud_upload_outlined,
-                          color: AppColors.primary,
+                          color: context.movixPalette.accent,
                           size: 32,
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(height: AppSpacing.xs),
                         Text(
                           'Tap to select image from device gallery',
                           style: Theme.of(context).textTheme.titleSmall
@@ -538,9 +544,9 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: context.movixPalette.surface,
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(color: AppColors.primary, width: 1.5),
+                    border: Border.all(color: context.movixPalette.accent, width: 1.5),
                   ),
                   child: Stack(
                     children: [
@@ -566,12 +572,12 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primary,
+                                  color: context.movixPalette.accent,
                                   borderRadius: BorderRadius.circular(
                                     AppRadius.full,
                                   ),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'Change',
                                   style: TextStyle(
                                     color: Colors.white,
@@ -580,17 +586,17 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            SizedBox(width: 6),
                             GestureDetector(
                               onTap: () =>
                                   setState(() => _uploadedPosterPath = null),
                               child: Container(
                                 padding: const EdgeInsets.all(6),
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: Colors.black54,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.close,
                                   size: 16,
                                   color: Colors.white,
@@ -603,7 +609,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                     ],
                   ),
                 ),
-              const SizedBox(height: AppSpacing.md),
+              SizedBox(height: AppSpacing.md),
 
               // ── Language & Certification ──
               Row(
@@ -616,7 +622,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                           'Language',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(height: AppSpacing.xs),
                         AdminDropdown<String>(
                           value: _selectedLanguage,
                           items: const [
@@ -653,7 +659,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -662,7 +668,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                           'Sensor Certificate',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(height: AppSpacing.xs),
                         AdminDropdown<String>(
                           value: _selectedCertification,
                           items: const [
@@ -679,11 +685,11 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              SizedBox(height: AppSpacing.md),
 
               // ── Duration ──
               Text('Duration', style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: AppSpacing.xs),
+              SizedBox(height: AppSpacing.xs),
               AdminTextField(
                 controller: _durationCtrl,
                 keyboardType: TextInputType.datetime,
@@ -691,32 +697,32 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 hintText: 'HH:MM (e.g. 02:30)',
                 validator: (val) =>
                     val == null || val.isEmpty ? 'Required' : null,
-                suffixIcon: const Icon(
+                suffixIcon: Icon(
                   Icons.access_time,
-                  color: AppColors.textSecondary,
+                  color: context.movixPalette.textSecondary,
                   size: 20,
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              SizedBox(height: AppSpacing.md),
 
               // ── Trailer Link ──
               Text(
                 'YouTube Trailer Link',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: AppSpacing.xs),
+              SizedBox(height: AppSpacing.xs),
               AdminTextField(
                 controller: _trailerCtrl,
                 hintText: 'https://youtube.com/watch?v=...',
                 validator: (val) =>
                     val == null || val.isEmpty ? 'Required' : null,
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.play_circle_outline,
-                  color: AppColors.textSecondary,
+                  color: context.movixPalette.textSecondary,
                   size: 20,
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              SizedBox(height: AppSpacing.md),
 
               // ── Cast Members ──
               Row(
@@ -728,16 +734,16 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                   ),
                   TextButton.icon(
                     onPressed: _addCastMember,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.add_circle_outline,
                       size: 16,
-                      color: AppColors.primary,
+                      color: context.movixPalette.accent,
                     ),
-                    label: const Text('Add Member'),
+                    label: Text('Add Member'),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xs),
+              SizedBox(height: AppSpacing.xs),
               if (_castMembers.isNotEmpty)
                 ..._castMembers.asMap().entries.map((entry) {
                   final idx = entry.key;
@@ -753,7 +759,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                             hintText: 'Name',
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.xs),
+                        SizedBox(width: AppSpacing.xs),
                         Expanded(
                           flex: 2,
                           child: AdminDropdown<String>(
@@ -783,7 +789,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.remove_circle_outline,
                             color: Colors.red,
                             size: 20,
@@ -794,7 +800,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                     ),
                   );
                 }),
-              const SizedBox(height: AppSpacing.xxl),
+              SizedBox(height: AppSpacing.xxl),
 
               if (_submitError != null) ...[
                 Container(
@@ -814,7 +820,7 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                         color: Colors.red.shade400,
                         size: 20,
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           _submitError!,
@@ -835,32 +841,32 @@ class _AddMovieScreenState extends State<AddMovieScreen> {
                 child: ElevatedButton(
                   onPressed: _isSubmitting ? null : _submitForm,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.textBlack,
+                    backgroundColor: context.movixPalette.accent,
+                    foregroundColor: context.movixPalette.onAccent,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                   ),
                   child: _isSubmitting
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 22,
                           width: 22,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            color: AppColors.textBlack,
+                            color: context.movixPalette.onAccent,
                           ),
                         )
                       : Text(
                           isEdit ? 'Save Changes' : 'Add Movie',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
                           ),
                         ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xxl),
+              SizedBox(height: AppSpacing.xxl),
             ],
           ),
         ),

@@ -44,15 +44,15 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.movixPalette.background,
         elevation: 0,
         centerTitle: true,
         title: Text(
           widget.theaterName,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            color: AppColors.primary,
+            color: context.movixPalette.accent,
             fontWeight: FontWeight.w800,
             fontSize: 20,
           ),
@@ -62,17 +62,17 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
           onTap: () => Navigator.pop(context),
           child: Row(
             children: [
-              const SizedBox(width: AppSpacing.md),
-              const Icon(
+              SizedBox(width: AppSpacing.md),
+              Icon(
                 Icons.arrow_back,
-                color: AppColors.textSecondary,
+                color: context.movixPalette.textSecondary,
                 size: 20,
               ),
-              const SizedBox(width: AppSpacing.xs),
+              SizedBox(width: AppSpacing.xs),
               Text(
                 'Back to Screens',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.movixPalette.textSecondary,
                 ),
               ),
             ],
@@ -83,21 +83,21 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
             padding: const EdgeInsets.only(right: AppSpacing.lg),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.notifications_none,
-                  color: AppColors.textPrimary,
+                  color: context.movixPalette.textPrimary,
                 ),
-                const SizedBox(width: AppSpacing.md),
+                SizedBox(width: AppSpacing.md),
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.xs),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
+                  decoration: BoxDecoration(
+                    color: context.movixPalette.accent,
                     shape: BoxShape.circle,
                   ),
                   child: Text(
                     'JD',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.textWhite,
+                      color: context.movixPalette.onAccent,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -119,18 +119,18 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                 context,
               ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: AppSpacing.xs),
+            SizedBox(height: AppSpacing.xs),
             Text(
               'Merge room details and seating configuration\nin one view.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-            const SizedBox(height: AppSpacing.xl),
+            SizedBox(height: AppSpacing.xl),
 
             // ── Screen Details Section ──
             Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.movixPalette.surface,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
               child: Column(
@@ -138,12 +138,12 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.info_outline,
-                        color: AppColors.primary,
+                        color: context.movixPalette.accent,
                         size: 20,
                       ),
-                      const SizedBox(width: AppSpacing.xs),
+                      SizedBox(width: AppSpacing.xs),
                       Text(
                         'Screen Details',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -152,40 +152,40 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg),
 
                   Text(
                     'Screen Name',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  SizedBox(height: AppSpacing.xs),
                   AdminTextField(
                     controller: _nameCtrl,
                     hintText: 'e.g., Screen 04',
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(height: AppSpacing.md),
 
                   Text(
                     'Total Capacity',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  SizedBox(height: AppSpacing.xs),
                   AdminTextField(
                     controller: _capacityCtrl,
                     keyboardType: TextInputType.number,
-                    suffixIcon: const Icon(
+                    suffixIcon: Icon(
                       Icons.chair_outlined,
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                       size: 20,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(height: AppSpacing.md),
 
                   Text(
                     'Projection Type',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  SizedBox(height: AppSpacing.xs),
                   AdminDropdown<String>(
                     value: _selectedProjection,
                     items: const [
@@ -205,13 +205,13 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.xl),
+            SizedBox(height: AppSpacing.xl),
 
             // ── Seating Configuration Section ──
             Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.movixPalette.surface,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
               child: Column(
@@ -226,7 +226,7 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg),
 
                   // Screen visual
                   Center(
@@ -234,10 +234,10 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                       width: 120,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: context.movixPalette.accent,
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.3),
+                            color: context.movixPalette.accent.withValues(alpha: 0.3),
                             blurRadius: 8,
                             spreadRadius: 1,
                           ),
@@ -245,35 +245,35 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  SizedBox(height: AppSpacing.xs),
                   Center(
                     child: Text(
                       'SCREEN',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.primary,
+                        color: context.movixPalette.accent,
                         letterSpacing: 2.0,
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  SizedBox(height: AppSpacing.xl),
 
                   // Rows
                   _buildRowConfig('A', 12),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg),
                   _buildRowConfig('B', 12),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg),
                   _buildRowConfig('C', 12),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg),
                   _buildRowConfig('D', 12),
-                  const SizedBox(height: AppSpacing.xl),
+                  SizedBox(height: AppSpacing.xl),
 
                   // Add Row Button
                   OutlinedButton(
                     onPressed: () {},
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 50),
-                      side: const BorderSide(
-                        color: AppColors.divider,
+                      side: BorderSide(
+                        color: context.movixPalette.divider,
                         style: BorderStyle.solid,
                       ),
                       shape: RoundedRectangleBorder(
@@ -283,11 +283,11 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                     child: Text(
                       '+ Add Row',
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.movixPalette.textSecondary,
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  SizedBox(height: AppSpacing.xl),
 
                   // Create Screen Button
                   AdminButton(
@@ -298,7 +298,7 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                       final capacity = int.tryParse(_capacityCtrl.text.trim());
                       if (name.isEmpty || capacity == null || capacity < 1) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content: Text(
                               'Enter a screen name and valid capacity.',
                             ),
@@ -313,7 +313,7 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                         (screen) => screen.toLowerCase() == name.toLowerCase(),
                       )) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content: Text(
                               'A screen with this name already exists.',
                             ),
@@ -383,22 +383,22 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
               width: 24,
               height: 24,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryDark,
+              decoration: BoxDecoration(
+                color: context.movixPalette.accent,
                 shape: BoxShape.circle,
               ),
               child: Text(
                 letter,
-                style: const TextStyle(
-                  color: AppColors.textWhite,
+                style: TextStyle(
+                  color: context.movixPalette.onAccent,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            SizedBox(width: AppSpacing.md),
             Text('SEATS', style: Theme.of(context).textTheme.labelSmall),
-            const SizedBox(width: AppSpacing.sm),
+            SizedBox(width: AppSpacing.sm),
             SizedBox(
               width: 60,
               height: 32,
@@ -406,25 +406,25 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                 controller: _rowControllers[letter],
                 keyboardType: TextInputType.number,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14),
+                style: TextStyle(fontSize: 14),
                 decoration: InputDecoration(
                   contentPadding: EdgeInsets.zero,
                   filled: true,
-                  fillColor: AppColors.background,
+                  fillColor: context.movixPalette.background,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(4),
-                    borderSide: const BorderSide(color: AppColors.divider),
+                    borderSide: BorderSide(color: context.movixPalette.divider),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(4),
-                    borderSide: const BorderSide(color: AppColors.divider),
+                    borderSide: BorderSide(color: context.movixPalette.divider),
                   ),
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
+        SizedBox(height: AppSpacing.sm),
         Row(
           children: [
             Expanded(
@@ -436,7 +436,7 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
                     width: 12,
                     height: 12,
                     decoration: BoxDecoration(
-                      color: AppColors.divider,
+                      color: context.movixPalette.divider,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),

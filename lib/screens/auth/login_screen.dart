@@ -130,7 +130,7 @@ class _LoginScreenState extends State<LoginScreen>
           if (!mounted) return;
           if (opened) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
                   'Admin portal opened in your browser. Sign in there to continue.',
                 ),
@@ -174,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.secondaryBackground,
+      backgroundColor: context.movixPalette.secondaryBackground,
       body: SafeArea(
         child: FadeTransition(
           opacity: _fadeAnim,
@@ -188,11 +188,11 @@ class _LoginScreenState extends State<LoginScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
 
                   // ── Logo / Brand ──
                   Center(child: _buildLogo()),
-                  const SizedBox(height: 40),
+                  SizedBox(height: 40),
 
                   // ── Heading ──
                   Text(
@@ -200,22 +200,22 @@ class _LoginScreenState extends State<LoginScreen>
                     style: GoogleFonts.poppins(
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: context.movixPalette.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     'Sign in to continue to Movix',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  SizedBox(height: 32),
 
                   // ── Error banner ──
                   AuthErrorBanner(message: _errorMessage),
-                  if (_errorMessage.isNotEmpty) const SizedBox(height: 16),
+                  if (_errorMessage.isNotEmpty) SizedBox(height: 16),
 
                   // ── Email field ──
                   MovixTextField(
@@ -236,7 +236,7 @@ class _LoginScreenState extends State<LoginScreen>
                       return null;
                     },
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg),
 
                   // ── Password field ──
                   MovixPasswordField(
@@ -253,7 +253,7 @@ class _LoginScreenState extends State<LoginScreen>
                       return null;
                     },
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(height: AppSpacing.md),
 
                   // ── Remember Me + Forgot Password row ──
                   Row(
@@ -263,20 +263,20 @@ class _LoginScreenState extends State<LoginScreen>
                         height: 24,
                         child: Checkbox(
                           value: _rememberMe,
-                          activeColor: AppColors.primary,
-                          checkColor: AppColors.textBlack,
-                          side: const BorderSide(color: AppColors.inputBorder),
+                          activeColor: context.movixPalette.accent,
+                          checkColor: context.movixPalette.onAccent,
+                          side: BorderSide(color: context.movixPalette.inputBorder),
                           onChanged: _isLoading
                               ? null
                               : (v) => setState(() => _rememberMe = v ?? false),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8),
                       Text(
                         'Remember Me',
                         style: GoogleFonts.poppins(
                           fontSize: 13,
-                          color: AppColors.textSecondary,
+                          color: context.movixPalette.textSecondary,
                         ),
                       ),
                       const Spacer(),
@@ -291,14 +291,14 @@ class _LoginScreenState extends State<LoginScreen>
                           'Forgot Password?',
                           style: GoogleFonts.poppins(
                             fontSize: 13,
-                            color: AppColors.primary,
+                            color: context.movixPalette.accent,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 28),
+                  SizedBox(height: 28),
 
                   // ── Login button ──
                   MovixPrimaryButton(
@@ -306,7 +306,7 @@ class _LoginScreenState extends State<LoginScreen>
                     onPressed: _isLoading ? null : _handleLogin,
                     isLoading: _isLoading,
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
 
                   // ── Sign-Up link ──
                   Center(
@@ -317,7 +317,7 @@ class _LoginScreenState extends State<LoginScreen>
                           "Don't have an account? ",
                           style: GoogleFonts.poppins(
                             fontSize: 13,
-                            color: AppColors.textSecondary,
+                            color: context.movixPalette.textSecondary,
                           ),
                         ),
                         GestureDetector(
@@ -331,7 +331,7 @@ class _LoginScreenState extends State<LoginScreen>
                             'Sign Up',
                             style: GoogleFonts.poppins(
                               fontSize: 13,
-                              color: AppColors.primary,
+                              color: context.movixPalette.accent,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -340,7 +340,7 @@ class _LoginScreenState extends State<LoginScreen>
                     ),
                   ),
 
-                  const SizedBox(height: 40),
+                  SizedBox(height: 40),
                 ],
               ),
             ),
@@ -360,42 +360,42 @@ class _LoginScreenState extends State<LoginScreen>
           height: 80,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.primary, width: 2.5),
+            border: Border.all(color: context.movixPalette.accent, width: 2.5),
             gradient: RadialGradient(
               colors: [
-                AppColors.primary.withValues(alpha: 0.15),
-                AppColors.background,
+                context.movixPalette.accent.withValues(alpha: 0.15),
+                context.movixPalette.background,
               ],
             ),
           ),
-          child: const Center(
+          child: Center(
             child: Text(
               'M',
               style: TextStyle(
                 fontSize: 36,
                 fontWeight: FontWeight.w900,
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
                 height: 1,
               ),
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         Text(
           'MOVIX',
           style: GoogleFonts.poppins(
             fontSize: 22,
             fontWeight: FontWeight.w900,
-            color: AppColors.primary,
+            color: context.movixPalette.accent,
             letterSpacing: 4,
           ),
         ),
-        const SizedBox(height: 2),
+        SizedBox(height: 2),
         Text(
           'Movie Ticket Booking',
           style: GoogleFonts.poppins(
             fontSize: 11,
-            color: AppColors.placeholder,
+            color: context.movixPalette.inputHint,
             letterSpacing: 1,
           ),
         ),

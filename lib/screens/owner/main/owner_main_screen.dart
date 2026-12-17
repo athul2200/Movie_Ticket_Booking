@@ -55,7 +55,7 @@ class _OwnerMainScreenState extends State<OwnerMainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.movixPalette.surface,
       body: IndexedStack(
         index: _currentIndex,
         children: [
@@ -69,7 +69,7 @@ class _OwnerMainScreenState extends State<OwnerMainScreen> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: context.movixPalette.background,
           boxShadow: [
             BoxShadow(
               color: AppColors.shadowColor,
@@ -82,8 +82,8 @@ class _OwnerMainScreenState extends State<OwnerMainScreen> {
           currentIndex: _currentIndex,
           onTap: setIndex,
           type: BottomNavigationBarType.fixed,
-          selectedItemColor: AppColors.primary,
-          unselectedItemColor: AppColors.textSecondary,
+          selectedItemColor: context.movixPalette.accent,
+          unselectedItemColor: context.movixPalette.navInactive,
           showUnselectedLabels: true,
           items: const [
             BottomNavigationBarItem(

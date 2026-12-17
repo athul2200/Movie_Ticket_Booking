@@ -135,7 +135,7 @@ class _SignupScreenState extends State<SignupScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.userMessage),
-          backgroundColor: AppColors.primary,
+          backgroundColor: context.movixPalette.accent,
         ),
       );
       Navigator.pop(context);
@@ -165,12 +165,12 @@ class _SignupScreenState extends State<SignupScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.secondaryBackground,
+      backgroundColor: context.movixPalette.secondaryBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.secondaryBackground,
+        backgroundColor: context.movixPalette.secondaryBackground,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: Icon(Icons.arrow_back, color: context.movixPalette.textPrimary),
           onPressed: _isLoading ? null : () => Navigator.pop(context),
         ),
         title: Text(
@@ -178,7 +178,7 @@ class _SignupScreenState extends State<SignupScreen>
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: AppColors.primary,
+            color: context.movixPalette.accent,
           ),
         ),
         centerTitle: true,
@@ -201,22 +201,22 @@ class _SignupScreenState extends State<SignupScreen>
                     style: GoogleFonts.poppins(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: context.movixPalette.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     'Create your account to book movie tickets.',
                     style: GoogleFonts.poppins(
                       fontSize: 13,
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  SizedBox(height: 28),
 
                   // ── Error banner ──
                   AuthErrorBanner(message: _errorMessage),
-                  if (_errorMessage.isNotEmpty) const SizedBox(height: 16),
+                  if (_errorMessage.isNotEmpty) SizedBox(height: 16),
 
                   // ── Full Name ──
                   MovixTextField(
@@ -229,7 +229,7 @@ class _SignupScreenState extends State<SignupScreen>
                     enabled: !_isLoading,
                     validator: _validateName,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg),
 
                   // ── Email ──
                   MovixTextField(
@@ -242,7 +242,7 @@ class _SignupScreenState extends State<SignupScreen>
                     enabled: !_isLoading,
                     validator: _validateEmail,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg),
 
                   // ── Mobile Number ──
                   MovixTextField(
@@ -255,7 +255,7 @@ class _SignupScreenState extends State<SignupScreen>
                     enabled: !_isLoading,
                     validator: _validateMobile,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg),
 
                   // ── Password ──
                   MovixPasswordField(
@@ -267,7 +267,7 @@ class _SignupScreenState extends State<SignupScreen>
                     enabled: !_isLoading,
                     validator: _validatePassword,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg),
 
                   // ── Confirm Password ──
                   MovixPasswordField(
@@ -279,19 +279,19 @@ class _SignupScreenState extends State<SignupScreen>
                     enabled: !_isLoading,
                     validator: _validateConfirm,
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  SizedBox(height: AppSpacing.xl),
 
                   // ── Terms notice ──
                   Text(
                     'By creating an account, you agree to our Terms of Service and Privacy Policy.',
                     style: GoogleFonts.poppins(
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                       height: 1.5,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
 
                   // ── Register button ──
                   MovixPrimaryButton(
@@ -300,7 +300,7 @@ class _SignupScreenState extends State<SignupScreen>
                     isLoading: _isLoading,
                     icon: _isLoading ? null : Icons.person_add_outlined,
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
 
                   // ── Login link ──
                   Center(
@@ -311,7 +311,7 @@ class _SignupScreenState extends State<SignupScreen>
                           'Already have an account? ',
                           style: GoogleFonts.poppins(
                             fontSize: 13,
-                            color: AppColors.textSecondary,
+                            color: context.movixPalette.textSecondary,
                           ),
                         ),
                         GestureDetector(
@@ -322,7 +322,7 @@ class _SignupScreenState extends State<SignupScreen>
                             'Sign In',
                             style: GoogleFonts.poppins(
                               fontSize: 13,
-                              color: AppColors.primary,
+                              color: context.movixPalette.accent,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -330,7 +330,7 @@ class _SignupScreenState extends State<SignupScreen>
                       ],
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  SizedBox(height: 32),
                 ],
               ),
             ),

@@ -75,7 +75,7 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
     final activeCount = _schedules.where((s) => s.isActive).length;
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.movixPalette.surface,
       appBar: AdminAppBar(
         title: widget.theaterName,
         showBackButton: Navigator.canPop(context),
@@ -100,12 +100,12 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                     Text(
                       'TOTAL SCREENS',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.movixPalette.textSecondary,
                         letterSpacing: 1.2,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
+                    SizedBox(height: AppSpacing.xs),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
@@ -116,11 +116,11 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                               .headlineLarge
                               ?.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: context.movixPalette.textPrimary,
                                 height: 1,
                               ),
                         ),
-                        const SizedBox(width: AppSpacing.xs),
+                        SizedBox(width: AppSpacing.xs),
                         Padding(
                           padding: const EdgeInsets.only(bottom: 3),
                           child: Text(
@@ -128,7 +128,7 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                             style: Theme.of(context)
                                 .textTheme
                                 .bodyMedium
-                                ?.copyWith(color: AppColors.textSecondary),
+                                ?.copyWith(color: context.movixPalette.textSecondary),
                           ),
                         ),
                       ],
@@ -138,7 +138,7 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                 Row(
                   children: [
                     _buildIconBtn(Icons.filter_list, filled: true),
-                    const SizedBox(width: AppSpacing.sm),
+                    SizedBox(width: AppSpacing.sm),
                     _buildIconBtn(Icons.search),
                   ],
                 ),
@@ -151,13 +151,13 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Row(
               children: [
-                _buildLegend(AppColors.primary, 'Now Playing'),
-                const SizedBox(width: AppSpacing.lg),
-                _buildLegend(AppColors.textHint, 'Upcoming'),
+                _buildLegend(context.movixPalette.accent, 'Now Playing'),
+                SizedBox(width: AppSpacing.lg),
+                _buildLegend(context.movixPalette.textHint, 'Upcoming'),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.md),
 
           // ── Screen Cards List ──
           Expanded(
@@ -170,7 +170,7 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
               ),
               itemCount: _schedules.length,
               separatorBuilder: (_, _) =>
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: AppSpacing.lg),
               itemBuilder: (context, index) =>
                   _buildScreenCard(_schedules[index]),
             ),
@@ -198,10 +198,10 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
       onLongPress: () => _showDeleteDialog(schedule.screenName),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: context.movixPalette.background,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
-            color: AppColors.divider.withValues(alpha: 0.5),
+            color: context.movixPalette.divider.withValues(alpha: 0.5),
           ),
           boxShadow: [
             BoxShadow(
@@ -229,16 +229,16 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
+                      color: context.movixPalette.accent.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.live_tv_outlined,
-                      color: AppColors.primary,
+                      color: context.movixPalette.accent,
                       size: 20,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,16 +250,16 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                               .titleMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: context.movixPalette.textPrimary,
                               ),
                         ),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2),
                         Text(
                           schedule.genre,
                           style: Theme.of(context)
                               .textTheme
                               .bodySmall
-                              ?.copyWith(color: AppColors.textSecondary),
+                              ?.copyWith(color: context.movixPalette.textSecondary),
                         ),
                       ],
                     ),
@@ -272,7 +272,7 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.1),
+                        color: context.movixPalette.accent.withValues(alpha: 0.1),
                         borderRadius:
                             BorderRadius.circular(AppRadius.full),
                       ),
@@ -281,19 +281,19 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                           Container(
                             width: 6,
                             height: 6,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
+                            decoration: BoxDecoration(
+                              color: context.movixPalette.accent,
                               shape: BoxShape.circle,
                             ),
                           ),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4),
                           Text(
                             'ACTIVE',
                             style: Theme.of(context)
                                 .textTheme
                                 .labelSmall
                                 ?.copyWith(
-                                  color: AppColors.primary,
+                                  color: context.movixPalette.accent,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 10,
                                 ),
@@ -307,7 +307,7 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
 
             Divider(
               height: 1,
-              color: AppColors.divider.withValues(alpha: 0.5),
+              color: context.movixPalette.divider.withValues(alpha: 0.5),
             ),
 
             // ── Now Playing movie ──
@@ -327,15 +327,15 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                     child: Container(
                       width: 44,
                       height: 60,
-                      color: AppColors.primary.withValues(alpha: 0.15),
-                      child: const Icon(
+                      color: context.movixPalette.accent.withValues(alpha: 0.15),
+                      child: Icon(
                         Icons.movie_creation_outlined,
-                        color: AppColors.primary,
+                        color: context.movixPalette.accent,
                         size: 22,
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -346,7 +346,7 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.primaryDark,
+                            color: context.movixPalette.accent,
                             borderRadius:
                                 BorderRadius.circular(AppRadius.full),
                           ),
@@ -356,14 +356,14 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                                 .textTheme
                                 .labelSmall
                                 ?.copyWith(
-                                  color: AppColors.textBlack,
+                                  color: context.movixPalette.onAccent,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 9,
                                   letterSpacing: 0.8,
                                 ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(height: AppSpacing.xs),
                         Text(
                           schedule.movieTitle,
                           style: Theme.of(context)
@@ -371,10 +371,10 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                               .titleSmall
                               ?.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: context.movixPalette.textPrimary,
                               ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(height: AppSpacing.xs),
                         // Occupancy bar
                         Row(
                           children: [
@@ -383,16 +383,16 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                                 borderRadius: BorderRadius.circular(3),
                                 child: LinearProgressIndicator(
                                   value: schedule.occupancy,
-                                  backgroundColor: AppColors.surface,
+                                  backgroundColor: context.movixPalette.surface,
                                   valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                    AppColors.primaryDark,
+                                      AlwaysStoppedAnimation<Color>(
+                                    context.movixPalette.accent,
                                   ),
                                   minHeight: 5,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.sm),
+                            SizedBox(width: AppSpacing.sm),
                             Text(
                               '${(schedule.occupancy * 100).toInt()}% full',
                               style: Theme.of(context)
@@ -400,7 +400,7 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
                                   .labelSmall
                                   ?.copyWith(
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.primaryDark,
+                                    color: context.movixPalette.accent,
                                     fontSize: 10,
                                   ),
                             ),
@@ -413,7 +413,7 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
               ),
             ),
 
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.md),
 
             // ── Show Times ──
             Padding(
@@ -421,14 +421,14 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
               child: Text(
                 'TODAY\'S SHOW TIMES',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.movixPalette.textSecondary,
                   letterSpacing: 1.1,
                   fontWeight: FontWeight.w700,
                   fontSize: 10,
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            SizedBox(height: AppSpacing.sm),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
@@ -461,19 +461,19 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
       ),
       decoration: BoxDecoration(
         color: isNow
-            ? AppColors.primary
-            : AppColors.surface,
+            ? context.movixPalette.accent
+            : context.movixPalette.surface,
         borderRadius: BorderRadius.circular(AppRadius.full),
         border: Border.all(
           color: isNow
-              ? AppColors.primary
-              : AppColors.divider.withValues(alpha: 0.7),
+              ? context.movixPalette.accent
+              : context.movixPalette.divider.withValues(alpha: 0.7),
           width: isNow ? 1.5 : 1,
         ),
         boxShadow: isNow
             ? [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.25),
+                  color: context.movixPalette.accent.withValues(alpha: 0.25),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -484,17 +484,17 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (isNow) ...[
-            const Icon(
+            Icon(
               Icons.play_circle_filled,
-              color: AppColors.textBlack,
+              color: context.movixPalette.onAccent,
               size: 11,
             ),
-            const SizedBox(width: 3),
+            SizedBox(width: 3),
           ],
           Text(
             time,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: isNow ? AppColors.textBlack : AppColors.textSecondary,
+              color: isNow ? context.movixPalette.onAccent : context.movixPalette.textSecondary,
               fontWeight: isNow ? FontWeight.w700 : FontWeight.w500,
               fontSize: 11,
             ),
@@ -509,13 +509,13 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: filled ? AppColors.primary : AppColors.background,
+        color: filled ? context.movixPalette.accent : context.movixPalette.background,
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: filled ? null : Border.all(color: AppColors.divider),
+        border: filled ? null : Border.all(color: context.movixPalette.divider),
       ),
       child: Icon(
         icon,
-        color: filled ? AppColors.textBlack : AppColors.textPrimary,
+        color: filled ? context.movixPalette.onAccent : context.movixPalette.textPrimary,
         size: 20,
       ),
     );
@@ -530,13 +530,13 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
           height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: AppSpacing.xs),
+        SizedBox(width: AppSpacing.xs),
         Text(
           label,
           style: Theme.of(context)
               .textTheme
               .labelSmall
-              ?.copyWith(color: AppColors.textSecondary),
+              ?.copyWith(color: context.movixPalette.textSecondary),
         ),
       ],
     );
@@ -547,22 +547,22 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.background,
-        title: const Text('Remove Screen'),
+        backgroundColor: context.movixPalette.background,
+        title: Text('Remove Screen'),
         content: Text('Are you sure you want to remove $screenName?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
+            child: Text(
               'Cancel',
-              style: TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: context.movixPalette.textSecondary),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
+            child: Text(
               'Remove',
-              style: TextStyle(color: AppColors.primary),
+              style: TextStyle(color: context.movixPalette.accent),
             ),
           ),
         ],

@@ -28,7 +28,7 @@ class CategoryChips extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         itemCount: categories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+        separatorBuilder: (_, _) => SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
           final isSelected = index == selectedIndex;
           return GestureDetector(
@@ -38,13 +38,13 @@ class CategoryChips extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.chipSelectedBg
-                    : AppColors.background,
+                    ? context.movixPalette.accent
+                    : context.movixPalette.background,
                 borderRadius: BorderRadius.circular(AppRadius.full),
                 border: Border.all(
                   color: isSelected
-                      ? AppColors.chipSelectedBg
-                      : AppColors.chipOutline,
+                      ? context.movixPalette.accent
+                      : context.movixPalette.divider,
                   width: 1.5,
                 ),
               ),
@@ -53,8 +53,8 @@ class CategoryChips extends StatelessWidget {
                   categories[index],
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: isSelected
-                        ? AppColors.textOnYellow
-                        : AppColors.textPrimary,
+                        ? context.movixPalette.onAccent
+                        : context.movixPalette.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),

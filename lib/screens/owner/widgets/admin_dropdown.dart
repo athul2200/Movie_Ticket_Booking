@@ -26,20 +26,20 @@ class AdminDropdown<T> extends StatelessWidget {
       isExpanded: true,
       items: items,
       onChanged: onChanged,
-      icon: const Icon(
+      icon: Icon(
         Icons.keyboard_arrow_down,
-        color: AppColors.textSecondary,
+        color: context.movixPalette.textSecondary,
       ),
       style: Theme.of(
         context,
-      ).textTheme.bodyLarge?.copyWith(color: AppColors.textPrimary),
+      ).textTheme.bodyLarge?.copyWith(color: context.movixPalette.textPrimary),
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: Theme.of(
           context,
-        ).textTheme.bodyLarge?.copyWith(color: AppColors.textHint),
+        ).textTheme.bodyLarge?.copyWith(color: context.movixPalette.textHint),
         filled: true,
-        fillColor: AppColors.surface,
+        fillColor: context.movixPalette.surface,
         prefixIcon: prefixIcon,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
@@ -55,7 +55,7 @@ class AdminDropdown<T> extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.0),
+          borderSide: BorderSide(color: context.movixPalette.accent, width: 1.0),
         ),
       ),
     );

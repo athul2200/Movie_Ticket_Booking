@@ -80,7 +80,7 @@ class _TheatersScreenState extends State<TheatersScreen> {
     final theaters = _filteredTheaters;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -99,16 +99,16 @@ class _TheatersScreenState extends State<TheatersScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.15),
+                            color: context.movixPalette.accent.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.theaters,
-                            color: AppColors.primary,
+                            color: context.movixPalette.accent,
                             size: 24,
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.md),
+                        SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,15 +120,15 @@ class _TheatersScreenState extends State<TheatersScreen> {
                                     .headlineMedium
                                     ?.copyWith(
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.textPrimary,
+                                      color: context.movixPalette.textPrimary,
                                     ),
                               ),
-                              const SizedBox(height: 2),
+                              SizedBox(height: 2),
                               Text(
                                 'Explore cinemas and showtimes near you',
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(
-                                      color: AppColors.textSecondary,
+                                      color: context.movixPalette.textSecondary,
                                       fontSize: 12,
                                     ),
                               ),
@@ -141,51 +141,51 @@ class _TheatersScreenState extends State<TheatersScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.surface,
+                            color: context.movixPalette.surface,
                             borderRadius: BorderRadius.circular(AppRadius.full),
                             border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.3),
+                              color: context.movixPalette.accent.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Text(
                             '${theaters.length} ${theaters.length == 1 ? "Theater" : "Theaters"}',
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
-                                  color: AppColors.primary,
+                                  color: context.movixPalette.accent,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(height: AppSpacing.md),
 
                     // ── Search Field (collapsible / toggleable) ──
                     if (_isSearching) ...[
                       TextField(
                         controller: _searchController,
                         autofocus: true,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.movixPalette.textPrimary,
                           fontSize: 14,
                         ),
                         onChanged: (val) =>
                             setState(() => _searchQuery = val.trim()),
                         decoration: InputDecoration(
                           hintText: 'Search theaters by name...',
-                          hintStyle: const TextStyle(
-                            color: AppColors.textHint,
+                          hintStyle: TextStyle(
+                            color: context.movixPalette.textHint,
                             fontSize: 13,
                           ),
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.search,
-                            color: AppColors.primary,
+                            color: context.movixPalette.accent,
                             size: 20,
                           ),
                           suffixIcon: IconButton(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.clear,
-                              color: AppColors.textSecondary,
+                              color: context.movixPalette.textSecondary,
                               size: 18,
                             ),
                             onPressed: () {
@@ -197,7 +197,7 @@ class _TheatersScreenState extends State<TheatersScreen> {
                             },
                           ),
                           filled: true,
-                          fillColor: AppColors.surface,
+                          fillColor: context.movixPalette.surface,
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: 10,
                             horizontal: 16,
@@ -208,14 +208,14 @@ class _TheatersScreenState extends State<TheatersScreen> {
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(AppRadius.md),
-                            borderSide: const BorderSide(
-                              color: AppColors.primary,
+                            borderSide: BorderSide(
+                              color: context.movixPalette.accent,
                               width: 1.5,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(height: AppSpacing.md),
                     ],
                   ],
                 ),
@@ -239,35 +239,35 @@ class _TheatersScreenState extends State<TheatersScreen> {
                         Container(
                           padding: const EdgeInsets.all(AppSpacing.lg),
                           decoration: BoxDecoration(
-                            color: AppColors.surface,
+                            color: context.movixPalette.surface,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.2),
+                              color: context.movixPalette.accent.withValues(alpha: 0.2),
                               width: 1.5,
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.theaters_outlined,
                             size: 56,
-                            color: AppColors.primary,
+                            color: context.movixPalette.accent,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        SizedBox(height: AppSpacing.lg),
                         Text(
                           'No Theaters Found',
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(
-                                color: AppColors.textPrimary,
+                                color: context.movixPalette.textPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        SizedBox(height: AppSpacing.xs),
                         Text(
                           _searchQuery.isNotEmpty
                               ? 'No theaters match "$_searchQuery".'
                               : 'No theaters are currently available.',
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: AppColors.textSecondary),
+                              ?.copyWith(color: context.movixPalette.textSecondary),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -305,37 +305,20 @@ class _TheatersScreenState extends State<TheatersScreen> {
       ),
       child: Row(
         children: [
-          // ── Back Button ──
-          GestureDetector(
-            onTap: () {
-              if (Navigator.canPop(context)) {
-                Navigator.pop(context);
-              } else {
-                Navigator.pushReplacementNamed(context, '/');
-              }
-            },
-            child: const Icon(
-              Icons.arrow_back,
-              size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-
           // ── Location pin ──
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.location_on,
                 size: AppSizes.iconMd,
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
               ),
-              const SizedBox(width: AppSpacing.xs),
+              SizedBox(width: AppSpacing.xs),
               Text(
                 'Los Angeles, CA',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textPrimary,
+                  color: context.movixPalette.textPrimary,
                   fontWeight: FontWeight.w500,
                   fontSize: 12,
                 ),
@@ -349,7 +332,7 @@ class _TheatersScreenState extends State<TheatersScreen> {
           Text(
             'Movix',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
+              color: context.movixPalette.accent,
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
@@ -371,7 +354,7 @@ class _TheatersScreenState extends State<TheatersScreen> {
             child: Icon(
               _isSearching ? Icons.close : Icons.search,
               size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
             ),
           ),
         ],
@@ -387,9 +370,9 @@ class _TheatersScreenState extends State<TheatersScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.movixPalette.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider.withValues(alpha: 0.6)),
+        border: Border.all(color: context.movixPalette.divider.withValues(alpha: 0.6)),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadowColor.withValues(alpha: 0.1),
@@ -410,19 +393,19 @@ class _TheatersScreenState extends State<TheatersScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.15),
+                    color: context.movixPalette.accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.3),
+                      color: context.movixPalette.accent.withValues(alpha: 0.3),
                     ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.theater_comedy,
-                    color: AppColors.primary,
+                    color: context.movixPalette.accent,
                     size: 28,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,7 +420,7 @@ class _TheatersScreenState extends State<TheatersScreen> {
                               style: Theme.of(context).textTheme.titleLarge
                                   ?.copyWith(
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.textPrimary,
+                                    color: context.movixPalette.textPrimary,
                                     fontSize: 18,
                                   ),
                               maxLines: 1,
@@ -456,7 +439,7 @@ class _TheatersScreenState extends State<TheatersScreen> {
                                 color: Colors.green.withValues(alpha: 0.4),
                               ),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
@@ -478,21 +461,21 @@ class _TheatersScreenState extends State<TheatersScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.location_on_outlined,
                             size: 14,
-                            color: AppColors.textHint,
+                            color: context.movixPalette.textHint,
                           ),
-                          const SizedBox(width: 4),
+                          SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               'Los Angeles, CA • Central Cinema Complex',
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
-                                    color: AppColors.textSecondary,
+                                    color: context.movixPalette.textSecondary,
                                     fontSize: 12,
                                   ),
                               maxLines: 1,
@@ -508,7 +491,7 @@ class _TheatersScreenState extends State<TheatersScreen> {
             ),
           ),
 
-          const Divider(color: AppColors.divider, height: 1),
+          Divider(color: context.movixPalette.divider, height: 1),
 
           // ── Features & Screens Row ──
           Padding(
@@ -521,12 +504,12 @@ class _TheatersScreenState extends State<TheatersScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.tv, size: 14, color: AppColors.primary),
-                    const SizedBox(width: 6),
+                    Icon(Icons.tv, size: 14, color: context.movixPalette.accent),
+                    SizedBox(width: 6),
                     Text(
                       'SCREENS (${screens.length})',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.movixPalette.textSecondary,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
                         fontSize: 11,
@@ -534,7 +517,7 @@ class _TheatersScreenState extends State<TheatersScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
                   runSpacing: 6,
@@ -546,44 +529,44 @@ class _TheatersScreenState extends State<TheatersScreen> {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.background,
+                        color: context.movixPalette.background,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(color: AppColors.divider),
+                        border: Border.all(color: context.movixPalette.divider),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.meeting_room_outlined,
                             size: 13,
-                            color: AppColors.textSecondary,
+                            color: context.movixPalette.textSecondary,
                           ),
-                          const SizedBox(width: 5),
+                          SizedBox(width: 5),
                           Text(
                             screen,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
+                            style: TextStyle(
+                              color: context.movixPalette.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           if (price != null) ...[
-                            const SizedBox(width: 6),
+                            SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 5,
                                 vertical: 1,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(
+                                color: context.movixPalette.accent.withValues(
                                   alpha: 0.15,
                                 ),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 '₹${price.toStringAsFixed(0)}',
-                                style: const TextStyle(
-                                  color: AppColors.primary,
+                                style: TextStyle(
+                                  color: context.movixPalette.accent,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -608,16 +591,16 @@ class _TheatersScreenState extends State<TheatersScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.local_movies_outlined,
                     size: 14,
-                    color: AppColors.primary,
+                    color: context.movixPalette.accent,
                   ),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6),
                   Text(
                     'PLAYING AT THIS THEATER',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.5,
                       fontSize: 11,
@@ -626,14 +609,14 @@ class _TheatersScreenState extends State<TheatersScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6),
             SizedBox(
-              height: 125,
+              height: 115,
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 scrollDirection: Axis.horizontal,
                 itemCount: movies.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                separatorBuilder: (_, _) => SizedBox(width: 10),
                 itemBuilder: (context, mIndex) {
                   final movie = movies[mIndex];
                   return GestureDetector(
@@ -645,75 +628,44 @@ class _TheatersScreenState extends State<TheatersScreen> {
                       );
                     },
                     child: Container(
-                      width: 90,
+                      width: 112,
                       decoration: BoxDecoration(
-                        color: AppColors.background,
+                        color: context.movixPalette.background,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
                         border: Border.all(
-                          color: AppColors.divider.withValues(alpha: 0.6),
+                          color: context.movixPalette.divider.withValues(alpha: 0.6),
                         ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ClipRRect(
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(AppRadius.sm),
-                            ),
-                            child: AppImage(
-                              urlOrPath: movie.posterUrl,
-                              height: 85,
-                              width: 90,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => Container(
-                                height: 85,
-                                color: AppColors.cardBackground,
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.movie,
-                                    size: 24,
-                                    color: AppColors.textHint,
-                                  ),
-                                ),
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(AppRadius.sm),
+                        ),
+                        child: AppImage(
+                          urlOrPath: movie.posterUrl,
+                          height: 105,
+                          width: 112,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            height: 105,
+                            color: context.movixPalette.card,
+                            child: Center(
+                              child: Icon(
+                                Icons.movie,
+                                size: 24,
+                                color: context.movixPalette.textHint,
                               ),
                             ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  movie.title,
-                                  style: const TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  movie.duration,
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 9,
-                                  ),
-                                  maxLines: 1,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   );
                 },
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            SizedBox(height: AppSpacing.sm),
           ],
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.md),
         ],
       ),
     );

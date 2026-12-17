@@ -141,7 +141,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -151,15 +151,15 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: Column(
                   children: [
-                    const SizedBox(height: AppSpacing.lg),
+                    SizedBox(height: AppSpacing.lg),
                     _buildMovieInfo(context),
-                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.xl),
                     _buildSeatLegend(context),
-                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.xl),
                     _buildSeatGrid(context),
-                    const SizedBox(height: AppSpacing.lg),
+                    SizedBox(height: AppSpacing.lg),
                     _buildScreenIndicator(context),
-                    const SizedBox(height: AppSpacing.lg),
+                    SizedBox(height: AppSpacing.lg),
                   ],
                 ),
               ),
@@ -191,23 +191,23 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                 Navigator.pushReplacementNamed(context, '/home');
               }
             },
-            child: const Icon(
+            child: Icon(
               Icons.arrow_back,
               size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
             ),
           ),
           const Spacer(),
           Text(
             'Movix',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
+              color: context.movixPalette.accent,
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
           ),
           const Spacer(),
-          const SizedBox(width: AppSizes.iconLg),
+          SizedBox(width: AppSizes.iconLg),
         ],
       ),
     );
@@ -224,28 +224,28 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         Text(
           '${widget.date} • ${widget.showtime} • ${widget.cinema} ${widget.screen}'
           '${widget.format.isNotEmpty ? ' • ${widget.format}' : ''}',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: AppColors.textSecondary,
+            color: context.movixPalette.textSecondary,
             fontSize: 13,
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.1),
+            color: context.movixPalette.accent.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+            border: Border.all(color: context.movixPalette.accent.withValues(alpha: 0.3)),
           ),
           child: Text(
             '₹${_seatPrice.toStringAsFixed(0)}',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: AppColors.primary,
+              color: context.movixPalette.accent,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -258,11 +258,11 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _legendItem(context, AppColors.surface, 'Available'),
-        const SizedBox(width: AppSpacing.xl),
-        _legendItem(context, AppColors.primary, 'Selected'),
-        const SizedBox(width: AppSpacing.xl),
-        _legendItem(context, AppColors.divider, 'Booked'),
+        _legendItem(context, context.movixPalette.surface, 'Available'),
+        SizedBox(width: AppSpacing.xl),
+        _legendItem(context, context.movixPalette.accent, 'Selected'),
+        SizedBox(width: AppSpacing.xl),
+        _legendItem(context, context.movixPalette.divider, 'Booked'),
       ],
     );
   }
@@ -279,12 +279,12 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
             borderRadius: BorderRadius.circular(4),
           ),
         ),
-        const SizedBox(width: 6),
+        SizedBox(width: 6),
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             fontSize: 11,
-            color: AppColors.textPrimary,
+            color: context.movixPalette.textPrimary,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -299,11 +299,11 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
     final permanentlyBlocked = _permanentlyBlockedSeats;
 
     if (layout.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
         child: Text(
           'No seats configured for this screen.',
-          style: TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: context.movixPalette.textSecondary),
         ),
       );
     }
@@ -337,30 +337,30 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                     row,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       fontSize: 9,
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),
                     textAlign: TextAlign.center,
                   ),
                 ),
-                const SizedBox(width: 3),
+                SizedBox(width: 3),
                 if (leftCount > 0) ...[
                   _buildBlock(context, row, 'L', leftCount, 1, reservedSeats, permanentlyBlocked),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                 ],
                 _buildBlock(context, row, 'C', centerCount, leftCount + 1, reservedSeats, permanentlyBlocked),
                 if (rightCount > 0) ...[
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   _buildBlock(context, row, 'R', rightCount, leftCount + centerCount + 1, reservedSeats, permanentlyBlocked),
                 ],
-                const SizedBox(width: 3),
+                SizedBox(width: 3),
                 SizedBox(
                   width: 20,
                   child: Text(
                     row,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       fontSize: 9,
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),
                     textAlign: TextAlign.center,
@@ -410,10 +410,10 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: isSelectedByMe
-                  ? AppColors.primary
+                  ? context.movixPalette.accent
                   : isBookedByOther
-                      ? AppColors.divider
-                      : AppColors.surface,
+                      ? context.movixPalette.divider
+                      : context.movixPalette.surface,
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
@@ -422,10 +422,10 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                 fontSize: 8,
                 fontWeight: FontWeight.w700,
                 color: isSelectedByMe
-                    ? AppColors.textOnYellow
+                    ? context.movixPalette.onAccent
                     : isBookedByOther
                         ? Colors.white
-                        : AppColors.textPrimary,
+                        : context.movixPalette.textPrimary,
               ),
             ),
           ),
@@ -437,20 +437,20 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
   Widget _buildScreenIndicator(BuildContext context) {
     return Column(
       children: [
-        const Icon(Icons.keyboard_arrow_down, color: AppColors.primary, size: 22),
-        const SizedBox(height: 2),
+        Icon(Icons.keyboard_arrow_down, color: context.movixPalette.accent, size: 22),
+        SizedBox(height: 2),
         SizedBox(
           height: 20,
           width: double.infinity,
           child: CustomPaint(painter: _ScreenCurvePainter()),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         Text(
           'SCREEN',
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             fontSize: 10,
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: context.movixPalette.textSecondary,
             letterSpacing: 1.5,
           ),
         ),
@@ -470,7 +470,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
         bottom: MediaQuery.of(context).padding.bottom + AppSpacing.md,
       ),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: context.movixPalette.background,
         boxShadow: [
           BoxShadow(
             color: AppColors.shadowColor,
@@ -489,7 +489,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                 Text(
                   '$seatCount seat${seatCount > 1 ? 's' : ''} selected',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.movixPalette.textSecondary,
                     fontSize: 12,
                   ),
                 ),
@@ -497,13 +497,13 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                   '₹${total.toStringAsFixed(2)}',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    color: context.movixPalette.accent,
                     fontSize: 18,
                   ),
                 ),
               ],
             ),
-            const SizedBox(width: AppSpacing.lg),
+            SizedBox(width: AppSpacing.lg),
           ],
           Expanded(
             child: SizedBox(
@@ -512,7 +512,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                 onPressed: () {
                   if (_selectedSeats.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text('Please select at least one seat'),
                         behavior: SnackBarBehavior.floating,
                         backgroundColor: Colors.red,
@@ -569,11 +569,11 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
 
                   Navigator.pushNamed(context, '/payment', arguments: booking);
                 },
-                icon: const Icon(Icons.confirmation_number_outlined, size: 20),
-                label: const Text('Book Tickets Now'),
+                icon: Icon(Icons.confirmation_number_outlined, size: 20),
+                label: Text('Book Tickets Now'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.textOnYellow,
+                  backgroundColor: context.movixPalette.accent,
+                  foregroundColor: context.movixPalette.onAccent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
@@ -597,7 +597,7 @@ class _ScreenCurvePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.primary
+      ..color = context.movixPalette.accent
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;

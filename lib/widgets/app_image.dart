@@ -94,9 +94,9 @@ class AppImage extends StatelessWidget {
     return Container(
       width: width,
       height: height,
-      color: AppColors.surface,
-      child: const Center(
-        child: Icon(Icons.movie, size: 40, color: AppColors.textHint),
+      color: context.movixPalette.surface,
+      child: Center(
+        child: Icon(Icons.movie, size: 40, color: context.movixPalette.textHint),
       ),
     );
   }

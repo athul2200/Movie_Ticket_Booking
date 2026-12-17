@@ -44,14 +44,14 @@ class AdminTextField extends StatelessWidget {
       maxLines: maxLines,
       style: Theme.of(
         context,
-      ).textTheme.bodyLarge?.copyWith(color: AppColors.textPrimary),
+      ).textTheme.bodyLarge?.copyWith(color: context.movixPalette.textPrimary),
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: Theme.of(
           context,
-        ).textTheme.bodyLarge?.copyWith(color: AppColors.textHint),
+        ).textTheme.bodyLarge?.copyWith(color: context.movixPalette.textHint),
         filled: true,
-        fillColor: AppColors.surface, // Very light grey
+        fillColor: context.movixPalette.surface, // Very light grey
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
         contentPadding: const EdgeInsets.symmetric(
@@ -68,7 +68,7 @@ class AdminTextField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.0),
+          borderSide: BorderSide(color: context.movixPalette.accent, width: 1.0),
         ),
       ),
     );

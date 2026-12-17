@@ -19,6 +19,8 @@ import 'package:booking/core/config/supabase_config.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await ThemeController.instance.load();
+
   await initializeSupabase();
 
   await MockData.loadData();
@@ -34,16 +36,21 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Movix',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      navigatorKey: appNavigatorKey,
-      initialRoute: AppRouter.splash,
-      onGenerateRoute: AppRouter.generateRoute,
-      builder: (context, child) {
-        return NetworkOverlay(child: child!);
-      },
+    return AnimatedBuilder(
+      animation: ThemeController.instance,
+      builder: (context, _) => MaterialApp(
+        title: 'Movix',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: ThemeController.instance.mode,
+        navigatorKey: appNavigatorKey,
+        initialRoute: AppRouter.splash,
+        onGenerateRoute: AppRouter.generateRoute,
+        builder: (context, child) {
+          return NetworkOverlay(child: child!);
+        },
+      ),
     );
   }
 }

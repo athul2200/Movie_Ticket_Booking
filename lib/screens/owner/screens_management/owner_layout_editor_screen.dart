@@ -101,32 +101,32 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
     showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.movixPalette.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
-        title: const Text(
+        title: Text(
           'Reset Layout?',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: context.movixPalette.textPrimary,
             fontWeight: FontWeight.w700,
           ),
         ),
         content: Text(
           'This will restore the default layout for ${widget.screenName}. Any custom changes will be lost.',
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: context.movixPalette.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text(
+            child: Text(
               'Cancel',
-              style: TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: context.movixPalette.textSecondary),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
+            child: Text(
               'Reset',
               style: TextStyle(color: Colors.redAccent),
             ),
@@ -176,7 +176,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
           content: Text(
             '${widget.screenName} seating layout saved successfully!',
           ),
-          backgroundColor: AppColors.primaryDark,
+          backgroundColor: context.movixPalette.accent,
           duration: const Duration(seconds: 2),
         ),
       );
@@ -195,7 +195,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       appBar: AdminAppBar(
         title: '${widget.screenName} Layout',
         showBackButton: true,
@@ -208,25 +208,25 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
               vertical: AppSpacing.xs,
             ),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.15),
+              color: context.movixPalette.accent.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(AppRadius.full),
               border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.4),
+                color: context.movixPalette.accent.withValues(alpha: 0.4),
               ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.chair_outlined,
                   size: 14,
-                  color: AppColors.primary,
+                  color: context.movixPalette.accent,
                 ),
-                const SizedBox(width: 4),
+                SizedBox(width: 4),
                 Text(
                   '$_totalSeats seats',
-                  style: const TextStyle(
-                    color: AppColors.primary,
+                  style: TextStyle(
+                    color: context.movixPalette.accent,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -241,7 +241,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
           // ── Live Preview ──
           _buildPreviewSection(),
 
-          const Divider(color: AppColors.divider, height: 1),
+          Divider(color: context.movixPalette.divider, height: 1),
 
           // ── Row Editor ──
           Expanded(child: _buildEditorSection()),
@@ -255,7 +255,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
           bottom: MediaQuery.of(context).padding.bottom + AppSpacing.md,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.movixPalette.surface,
           boxShadow: [
             BoxShadow(
               color: AppColors.shadowColor.withValues(alpha: 0.1),
@@ -269,44 +269,44 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: _addRow,
-                icon: const Icon(Icons.add, size: 18, color: AppColors.primary),
-                label: const Text(
+                icon: Icon(Icons.add, size: 18, color: context.movixPalette.accent),
+                label: Text(
                   'Add Row',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+                    color: context.movixPalette.accent,
                   ),
                 ),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  side: const BorderSide(color: AppColors.primary),
+                  side: BorderSide(color: context.movixPalette.accent),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            SizedBox(width: AppSpacing.md),
             Expanded(
               flex: 2,
               child: ElevatedButton.icon(
                 onPressed: _saveChanges,
-                icon: const Icon(
+                icon: Icon(
                   Icons.check_circle_outline,
                   size: 18,
-                  color: AppColors.textBlack,
+                  color: context.movixPalette.onAccent,
                 ),
-                label: const Text(
+                label: Text(
                   'Save Changes',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textBlack,
+                    color: context.movixPalette.onAccent,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.textBlack,
+                  backgroundColor: context.movixPalette.accent,
+                  foregroundColor: context.movixPalette.onAccent,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -327,7 +327,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
 
   Widget _buildPreviewSection() {
     return Container(
-      color: AppColors.surface,
+      color: context.movixPalette.surface,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,
@@ -344,7 +344,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                 'SEATING PREVIEW',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   letterSpacing: 1.5,
-                  color: AppColors.textHint,
+                  color: context.movixPalette.textHint,
                 ),
               ),
               GestureDetector(
@@ -361,7 +361,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                       color: Colors.redAccent.withValues(alpha: 0.4),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
@@ -384,7 +384,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.md),
 
           // Screen bar
           Center(
@@ -394,30 +394,30 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                   width: 160,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: context.movixPalette.accent,
                     borderRadius: BorderRadius.circular(2),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.5),
+                        color: context.movixPalette.accent.withValues(alpha: 0.5),
                         blurRadius: 8,
                         spreadRadius: 1,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   'S C R E E N',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     letterSpacing: 3,
                     fontSize: 9,
-                    color: AppColors.textHint,
+                    color: context.movixPalette.textHint,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.md),
 
           // Scrollable seat grid
           if (_rows.isEmpty)
@@ -428,7 +428,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                   'No rows yet. Tap "Add Row" to begin.',
                   style: Theme.of(
                     context,
-                  ).textTheme.bodySmall?.copyWith(color: AppColors.textHint),
+                  ).textTheme.bodySmall?.copyWith(color: context.movixPalette.textHint),
                 ),
               ),
             )
@@ -457,14 +457,14 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
             width: 24,
             child: Text(
               row.rowName.isEmpty ? '?' : row.rowName,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
               ),
             ),
           ),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           // Seat boxes
           ...List.generate(row.seatCount, (i) {
             return Container(
@@ -472,33 +472,33 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
               width: 22,
               height: 22,
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.movixPalette.surface,
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: AppColors.divider),
+                border: Border.all(color: context.movixPalette.divider),
               ),
               child: Center(
                 child: Text(
                   '${i + 1}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 7,
-                    color: AppColors.textSecondary,
+                    color: context.movixPalette.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             );
           }),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           // Row label — right
           SizedBox(
             width: 24,
             child: Text(
               row.rowName.isEmpty ? '?' : row.rowName,
               textAlign: TextAlign.right,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: context.movixPalette.accent,
               ),
             ),
           ),
@@ -517,13 +517,13 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.chair_outlined, size: 48, color: AppColors.divider),
-            const SizedBox(height: AppSpacing.md),
+            Icon(Icons.chair_outlined, size: 48, color: context.movixPalette.divider),
+            SizedBox(height: AppSpacing.md),
             Text(
               'No rows added yet',
               style: Theme.of(
                 context,
-              ).textTheme.bodyMedium?.copyWith(color: AppColors.textHint),
+              ).textTheme.bodyMedium?.copyWith(color: context.movixPalette.textHint),
             ),
           ],
         ),
@@ -562,15 +562,15 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.movixPalette.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider.withValues(alpha: 0.5)),
+        border: Border.all(color: context.movixPalette.divider.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
           // Drag handle
-          const Icon(Icons.drag_handle, color: AppColors.textHint, size: 20),
-          const SizedBox(width: AppSpacing.md),
+          Icon(Icons.drag_handle, color: context.movixPalette.textHint, size: 20),
+          SizedBox(width: AppSpacing.md),
 
           // Row name field
           Column(
@@ -581,10 +581,10 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   letterSpacing: 1,
                   fontSize: 9,
-                  color: AppColors.textHint,
+                  color: context.movixPalette.textHint,
                 ),
               ),
-              const SizedBox(height: 2),
+              SizedBox(height: 2),
               SizedBox(
                 width: 52,
                 child: TextField(
@@ -598,8 +598,8 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                     _updateRowName(index, val);
                     setState(() {}); // Rebuild preview
                   },
-                  style: const TextStyle(
-                    color: AppColors.primary,
+                  style: TextStyle(
+                    color: context.movixPalette.accent,
                     fontWeight: FontWeight.w700,
                     fontSize: 18,
                   ),
@@ -610,15 +610,15 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                       vertical: AppSpacing.xs,
                     ),
                     filled: true,
-                    fillColor: AppColors.primary.withValues(alpha: 0.08),
+                    fillColor: context.movixPalette.accent.withValues(alpha: 0.08),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                       borderSide: BorderSide.none,
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(AppRadius.sm),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
+                      borderSide: BorderSide(
+                        color: context.movixPalette.accent,
                         width: 1,
                       ),
                     ),
@@ -627,7 +627,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
               ),
             ],
           ),
-          const SizedBox(width: AppSpacing.lg),
+          SizedBox(width: AppSpacing.lg),
 
           // Seat count stepper
           Expanded(
@@ -639,10 +639,10 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     letterSpacing: 1,
                     fontSize: 9,
-                    color: AppColors.textHint,
+                    color: context.movixPalette.textHint,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Row(
                   children: [
                     _stepperButton(
@@ -650,36 +650,36 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                       onTap: () => _decrementSeats(index),
                       enabled: row.seatCount > 1,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    SizedBox(width: AppSpacing.sm),
                     Container(
                       width: 48,
                       height: 36,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.background,
+                        color: context.movixPalette.background,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(color: AppColors.divider),
+                        border: Border.all(color: context.movixPalette.divider),
                       ),
                       child: Text(
                         '${row.seatCount}',
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.movixPalette.textPrimary,
                           fontWeight: FontWeight.w700,
                           fontSize: 16,
                         ),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    SizedBox(width: AppSpacing.sm),
                     _stepperButton(
                       icon: Icons.add,
                       onTap: () => _incrementSeats(index),
                       enabled: true,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    SizedBox(width: AppSpacing.sm),
                     Text(
                       'seats',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textHint,
+                        color: context.movixPalette.textHint,
                         fontSize: 11,
                       ),
                     ),
@@ -698,7 +698,7 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
                 color: Colors.redAccent.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.delete_outline,
                 color: Colors.redAccent,
                 size: 18,
@@ -722,14 +722,14 @@ class _OwnerLayoutEditorScreenState extends State<OwnerLayoutEditorScreen> {
         height: 32,
         decoration: BoxDecoration(
           color: enabled
-              ? AppColors.primary.withValues(alpha: 0.15)
-              : AppColors.divider.withValues(alpha: 0.3),
+              ? context.movixPalette.accent.withValues(alpha: 0.15)
+              : context.movixPalette.divider.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Icon(
           icon,
           size: 16,
-          color: enabled ? AppColors.primary : AppColors.textHint,
+          color: enabled ? context.movixPalette.accent : context.movixPalette.textHint,
         ),
       ),
     );

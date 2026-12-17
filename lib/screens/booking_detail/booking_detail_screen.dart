@@ -52,16 +52,16 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       messenger.clearSnackBars();
       if (result.success) {
         messenger.showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Ticket downloaded successfully.'),
-            backgroundColor: AppColors.primary,
+            backgroundColor: context.movixPalette.accent,
             duration: Duration(seconds: 4),
             behavior: SnackBarBehavior.floating,
           ),
         );
       } else {
         messenger.showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Unable to download ticket. Please try again.'),
             backgroundColor: Colors.red,
             duration: Duration(seconds: 4),
@@ -78,7 +78,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
 
       messenger.clearSnackBars();
       messenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Unable to download ticket. Please try again.'),
           backgroundColor: Colors.red,
           duration: Duration(seconds: 4),
@@ -91,7 +91,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -105,7 +105,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   children: [
                     // ── Hero banner with booking card overlay ──
                     _buildHeroBannerWithCard(context),
-                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.xl),
 
                     // ── Booking details card ──
                     Padding(
@@ -114,7 +114,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                       ),
                       child: _buildBookingInfoCard(context),
                     ),
-                    const SizedBox(height: AppSpacing.xxl),
+                    SizedBox(height: AppSpacing.xxl),
 
                     // ── Download Ticket button ──
                     Padding(
@@ -123,7 +123,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                       ),
                       child: _buildDownloadButton(context),
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(height: AppSpacing.md),
 
                     // ── Done Button ──
                     Padding(
@@ -140,7 +140,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                       ),
                       child: _buildImportantInfo(context),
                     ),
-                    const SizedBox(height: AppSpacing.xxxl),
+                    SizedBox(height: AppSpacing.xxxl),
                   ],
                 ),
               ),
@@ -169,16 +169,16 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 Navigator.pushReplacementNamed(context, '/home');
               }
             },
-            child: const Icon(
+            child: Icon(
               Icons.arrow_back,
               size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
             ),
           ),
           Text(
             'Movix',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
+              color: context.movixPalette.accent,
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
@@ -187,10 +187,10 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             onTap: () {
               // Share booking
             },
-            child: const Icon(
+            child: Icon(
               Icons.share_outlined,
               size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
             ),
           ),
         ],
@@ -243,7 +243,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: context.movixPalette.background,
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 boxShadow: [
                   BoxShadow(
@@ -266,15 +266,15 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                       errorBuilder: (context, error, stackTrace) => Container(
                         width: 70,
                         height: 90,
-                        color: AppColors.surface,
-                        child: const Icon(
+                        color: context.movixPalette.surface,
+                        child: Icon(
                           Icons.movie,
-                          color: AppColors.textHint,
+                          color: context.movixPalette.textHint,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  SizedBox(width: AppSpacing.md),
 
                   // Movie info
                   Expanded(
@@ -287,13 +287,13 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                           'NOW PLAYING',
                           style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(
-                                color: AppColors.primary,
+                                color: context.movixPalette.accent,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 11,
                                 letterSpacing: 1.0,
                               ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4),
 
                         // Movie title
                         Text(
@@ -302,12 +302,12 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                               ?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 15,
-                                color: AppColors.textPrimary,
+                                color: context.movixPalette.textPrimary,
                               ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 6),
+                        SizedBox(height: 6),
 
                         // Confirmed Booking status
                         Row(
@@ -316,14 +316,14 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                             Icon(
                               Icons.check_circle_outline,
                               size: 14,
-                              color: AppColors.textSecondary,
+                              color: context.movixPalette.textSecondary,
                             ),
-                            const SizedBox(width: 4),
+                            SizedBox(width: 4),
                             Text(
                               'Confirmed Booking',
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
-                                    color: AppColors.textSecondary,
+                                    color: context.movixPalette.textSecondary,
                                     fontSize: 12,
                                   ),
                             ),
@@ -356,9 +356,9 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: context.movixPalette.background,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: context.movixPalette.divider),
       ),
       child: Column(
         children: [
@@ -376,11 +376,11 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xl),
+          SizedBox(height: AppSpacing.xl),
 
           // ── Divider ──
-          const Divider(color: AppColors.divider, height: 1),
-          const SizedBox(height: AppSpacing.xl),
+          Divider(color: context.movixPalette.divider, height: 1),
+          SizedBox(height: AppSpacing.xl),
 
           // ── Cinema & Seats row ──
           Row(
@@ -391,65 +391,65 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   context,
                   'SEATS (${widget.booking.seats.length})',
                   widget.booking.seatsFormatted,
-                  valueColor: AppColors.primary,
+                  valueColor: context.movixPalette.accent,
                   crossAxisAlignment: CrossAxisAlignment.end,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xl),
+          SizedBox(height: AppSpacing.xl),
 
           // ── Screen row ──
           if (widget.booking.screen.isNotEmpty) ...[
-            const Divider(color: AppColors.divider, height: 1),
-            const SizedBox(height: AppSpacing.xl),
+            Divider(color: context.movixPalette.divider, height: 1),
+            SizedBox(height: AppSpacing.xl),
             _infoColumn(context, 'SCREEN', widget.booking.screen),
           ],
-          const SizedBox(height: AppSpacing.xxl),
+          SizedBox(height: AppSpacing.xxl),
 
           // ── QR Code placeholder ──
           Container(
             width: 120,
             height: 120,
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.movixPalette.surface,
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.qr_code_2,
                 size: 80,
-                color: AppColors.textPrimary,
+                color: context.movixPalette.textPrimary,
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.md),
 
           // ── Booking ID ──
           Text(
             'ID: ${widget.booking.id}',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
+              color: context.movixPalette.textSecondary,
               fontSize: 13,
               letterSpacing: 0.5,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
 
           // ── IST Booking Timestamp ──
           Text(
             'Booked on: $formattedIst',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.textHint,
+              color: context.movixPalette.textHint,
               fontSize: 11,
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          SizedBox(height: AppSpacing.xl),
 
           // ── Divider ──
-          const Divider(color: AppColors.divider, height: 1),
-          const SizedBox(height: AppSpacing.lg),
+          Divider(color: context.movixPalette.divider, height: 1),
+          SizedBox(height: AppSpacing.lg),
 
           // ── Total amount row ──
           Row(
@@ -461,17 +461,17 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   Text(
                     'Total Amount Paid',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.movixPalette.textSecondary,
                       fontSize: 13,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     '₹${widget.booking.totalAmount.toStringAsFixed(2)}',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       fontSize: 17,
-                      color: AppColors.textPrimary,
+                      color: context.movixPalette.textPrimary,
                     ),
                   ),
                 ],
@@ -484,13 +484,13 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
+                  color: context.movixPalette.accent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
                   widget.booking.experience,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.primary,
+                    color: context.movixPalette.accent,
                     fontWeight: FontWeight.w700,
                     fontSize: 9,
                     letterSpacing: 0.5,
@@ -520,17 +520,17 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             fontSize: 10,
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: context.movixPalette.textSecondary,
             letterSpacing: 1.0,
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         Text(
           value,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w700,
             fontSize: 15,
-            color: valueColor ?? AppColors.textPrimary,
+            color: valueColor ?? context.movixPalette.textPrimary,
           ),
         ),
       ],
@@ -545,19 +545,19 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       child: ElevatedButton.icon(
         onPressed: _isDownloading ? null : _handleDownloadTicket,
         icon: _isDownloading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.textBlack,
+                  color: context.movixPalette.onAccent,
                 ),
               )
-            : const Icon(Icons.download, size: 20),
+            : Icon(Icons.download, size: 20),
         label: Text(_isDownloading ? 'Downloading...' : 'Download Ticket'),
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.textBlack,
+          backgroundColor: context.movixPalette.accent,
+          foregroundColor: context.movixPalette.onAccent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
@@ -577,7 +577,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.movixPalette.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
@@ -586,19 +586,19 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           // Header with icon
           Row(
             children: [
-              Icon(Icons.info_outline, size: 18, color: AppColors.textPrimary),
-              const SizedBox(width: 8),
+              Icon(Icons.info_outline, size: 18, color: context.movixPalette.textPrimary),
+              SizedBox(width: 8),
               Text(
                 'Important Information',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
-                  color: AppColors.textPrimary,
+                  color: context.movixPalette.textPrimary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.md),
 
           // Info text
           Text(
@@ -606,7 +606,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               height: 1.6,
               fontSize: 13,
-              color: AppColors.textSecondary,
+              color: context.movixPalette.textSecondary,
             ),
           ),
         ],
@@ -628,8 +628,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           );
         },
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: AppColors.primary),
-          foregroundColor: AppColors.primary,
+          side: BorderSide(color: context.movixPalette.accent),
+          foregroundColor: context.movixPalette.accent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
@@ -638,7 +638,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             fontSize: 15,
           ),
         ),
-        child: const Text('Done'),
+        child: Text('Done'),
       ),
     );
   }

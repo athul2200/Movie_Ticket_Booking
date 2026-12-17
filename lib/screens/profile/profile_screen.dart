@@ -46,13 +46,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _pickImage() async {
     try {
       final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-      if (image != null) {
+      if (image != null && mounted) {
         setState(() {
           _profileImagePath = image.path;
         });
       }
     } catch (e) {
       debugPrint("Error picking image: $e");
+    }
+  }
+
+  Future<void> _showProfilePhotoOptions() async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: context.movixPalette.surface,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.photo_library_outlined),
+              title: Text('Choose from gallery'),
+              onTap: () => Navigator.pop(sheetContext, 'change'),
+            ),
+            if (_profileImagePath != null)
+              ListTile(
+                leading: Icon(
+                  Icons.delete_outline,
+                  color: Colors.redAccent,
+                ),
+                title: Text('Remove photo'),
+                onTap: () => Navigator.pop(sheetContext, 'remove'),
+              ),
+            ListTile(
+              leading: Icon(Icons.close),
+              title: Text('Cancel'),
+              onTap: () => Navigator.pop(sheetContext),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+    if (action == 'change') {
+      await _pickImage();
+    } else if (action == 'remove') {
+      setState(() => _profileImagePath = null);
     }
   }
 
@@ -82,7 +122,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         .toList();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.movixPalette.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -95,11 +135,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 child: Column(
                   children: [
-                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(height: AppSpacing.md),
 
                     // ── Profile Photo with edit badge ──
                     _buildProfileAvatar(context),
-                    const SizedBox(height: AppSpacing.lg),
+                    SizedBox(height: AppSpacing.lg),
 
                     // ── Title Header ──
                     Text(
@@ -107,23 +147,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: context.movixPalette.textPrimary,
                             fontSize: 20,
                           ),
                     ),
-                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.xl),
 
                     // ── Profile Input Fields ──
                     _buildFormFields(context),
-                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.xl),
 
                     // ── Save Changes Button ──
                     _buildSaveButton(context),
-                    const SizedBox(height: AppSpacing.xxl),
+                    SizedBox(height: AppSpacing.xxl),
 
                     // ── Section: My Bookings ──
                     _buildMyBookingsHeader(context),
-                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(height: AppSpacing.md),
 
                     // ── History Bookings Cards ──
                     ...historyBookings.map(
@@ -132,21 +172,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: BookingCard(booking: booking),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(height: AppSpacing.sm),
 
                     // ── Dashed Browse Banner ──
                     _buildBrowseBanner(context),
-                    const SizedBox(height: AppSpacing.xxl),
+                    SizedBox(height: AppSpacing.xxl),
 
                     // ── Review Section ──
                     _buildReviewSection(context),
 
-                    const SizedBox(height: AppSpacing.xxl),
+                    SizedBox(height: AppSpacing.xxl),
+
+                    _buildThemeSelector(context),
+                    SizedBox(height: AppSpacing.lg),
 
                     // ── Log Out button ──
                     _buildLogoutButton(context),
 
-                    const SizedBox(height: AppSpacing.xl),
+                    SizedBox(height: AppSpacing.xl),
                   ],
                 ),
               ),
@@ -166,25 +209,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: () {
-              if (Navigator.canPop(context)) {
-                Navigator.pop(context);
-              } else {
-                Navigator.pushReplacementNamed(context, AppRouter.login);
-              }
-            },
-            child: const Icon(
-              Icons.arrow_back,
-              size: AppSizes.iconLg,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
           // Red Location icon & Movix centered
-          const Icon(
+          Icon(
             Icons.location_on,
-            color: AppColors.primary,
+            color: context.movixPalette.accent,
             size: AppSizes.iconLg,
           ),
           const Spacer(),
@@ -192,7 +220,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Text(
             'Movix',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.primary,
+              color: context.movixPalette.accent,
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
@@ -200,9 +228,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const Spacer(),
 
           // Search icon
-          const Icon(
+          Icon(
             Icons.search,
-            color: AppColors.textPrimary,
+            color: context.movixPalette.textPrimary,
             size: AppSizes.iconLg,
           ),
         ],
@@ -222,7 +250,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.15),
+                  color: context.movixPalette.accent.withValues(alpha: 0.15),
                   blurRadius: 16,
                   spreadRadius: 2,
                 ),
@@ -230,11 +258,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             child: CircleAvatar(
               radius: 54,
-              backgroundColor: AppColors.divider,
-              backgroundImage: _profileImagePath != null
-                  ? FileImage(File(_profileImagePath!)) as ImageProvider
-                  : const NetworkImage(
-                      'https://picsum.photos/seed/alexander/200/200',
+              backgroundColor: context.movixPalette.divider,
+              backgroundImage: _profileImagePath == null
+                  ? null
+                  : FileImage(File(_profileImagePath!)),
+              child: _profileImagePath != null
+                  ? null
+                  : Text(
+                      _profileInitial,
+                      style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                        color: context.movixPalette.accent,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
             ),
           ),
@@ -244,20 +279,63 @@ class _ProfileScreenState extends State<ProfileScreen> {
             right: 0,
             bottom: 4,
             child: GestureDetector(
-              onTap: _pickImage,
+              onTap: _showProfilePhotoOptions,
               child: Container(
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: context.movixPalette.accent,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.background, width: 2.0),
+                  border: Border.all(color: context.movixPalette.background, width: 2.0),
                 ),
-                child: const Icon(Icons.edit, color: Colors.black, size: 14),
+                child: Icon(
+                  Icons.edit,
+                  color: context.movixPalette.onAccent,
+                  size: 14,
+                ),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  String get _profileInitial {
+    final name = _nameController.text.trim();
+    if (name.isNotEmpty) {
+      return String.fromCharCode(name.runes.first).toUpperCase();
+    }
+    final email = _emailController.text.trim();
+    return email.isNotEmpty ? email[0].toUpperCase() : 'U';
+  }
+
+  Widget _buildThemeSelector(BuildContext context) {
+    final isDark = ThemeController.instance.mode == ThemeMode.dark;
+    return Container(
+      decoration: BoxDecoration(
+        color: context.movixPalette.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: context.movixPalette.divider),
+      ),
+      child: SwitchListTile.adaptive(
+        value: isDark,
+        onChanged: (dark) => ThemeController.instance.setMode(
+          dark ? ThemeMode.dark : ThemeMode.light,
+        ),
+        secondary: Icon(
+          isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+          color: context.movixPalette.accent,
+        ),
+        title: Text(
+          'Dark Theme',
+          style: TextStyle(color: context.movixPalette.textPrimary),
+        ),
+        subtitle: Text(
+          isDark ? 'Dark Theme is enabled' : 'Light Theme is enabled',
+          style: TextStyle(color: context.movixPalette.textSecondary),
+        ),
+        activeTrackColor: context.movixPalette.accent,
       ),
     );
   }
@@ -271,15 +349,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
           label: 'Full Name',
           controller: _nameController,
           keyboardType: TextInputType.name,
+          onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: AppSpacing.md),
+        SizedBox(height: AppSpacing.md),
         _buildTextField(
           context,
           label: 'Email Address',
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
         ),
-        const SizedBox(height: AppSpacing.md),
+        SizedBox(height: AppSpacing.md),
         _buildTextField(
           context,
           label: 'Phone Number',
@@ -295,6 +374,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required String label,
     required TextEditingController controller,
     required TextInputType keyboardType,
+    ValueChanged<String>? onChanged,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -303,22 +383,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: context.movixPalette.textSecondary,
             fontSize: 11,
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         TextField(
           controller: controller,
           keyboardType: keyboardType,
+          onChanged: onChanged,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: AppColors.textPrimary,
+            color: context.movixPalette.textPrimary,
             fontWeight: FontWeight.w500,
             fontSize: 14,
           ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: AppColors.surface,
+            fillColor: context.movixPalette.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical: AppSpacing.sm + 4,
@@ -341,7 +422,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: BoxDecoration(
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.25),
+            color: context.movixPalette.accent.withValues(alpha: 0.25),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -350,7 +431,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: ElevatedButton(
         onPressed: () {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Changes saved successfully!'),
               behavior: SnackBarBehavior.floating,
               backgroundColor: AppColors.greenAccent,
@@ -358,8 +439,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           );
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.textBlack,
+          backgroundColor: context.movixPalette.accent,
+          foregroundColor: context.movixPalette.onAccent,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -369,7 +450,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             fontSize: 15,
           ),
         ),
-        child: const Text('Save Changes'),
+        child: Text('Save Changes'),
       ),
     );
   }
@@ -383,7 +464,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           'My Bookings',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: context.movixPalette.textPrimary,
             fontSize: 16,
           ),
         ),
@@ -396,7 +477,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             'View History',
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppColors.primary,
+              color: context.movixPalette.accent,
               fontSize: 13,
             ),
           ),
@@ -409,7 +490,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildBrowseBanner(BuildContext context) {
     return CustomPaint(
       painter: _DashedBorderPainter(
-        color: AppColors.divider,
+        color: context.movixPalette.divider,
         strokeWidth: 1.0,
         gap: 4.0,
         dash: 6.0,
@@ -420,22 +501,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.confirmation_number_outlined,
               size: 32,
-              color: AppColors.textHint,
+              color: context.movixPalette.textHint,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            SizedBox(height: AppSpacing.sm),
             Text(
               'No upcoming premieres? Time to find\nyour next movie.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
+                color: context.movixPalette.textSecondary,
                 height: 1.4,
                 fontSize: 12,
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: AppSpacing.sm + 2),
+            SizedBox(height: AppSpacing.sm + 2),
             GestureDetector(
               onTap: () {
                 // Navigate back to the Home/Discover Movies tab (index 0)
@@ -446,7 +527,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Text(
                 'Browse Now',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColors.primary,
+                  color: context.movixPalette.accent,
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),
@@ -460,6 +541,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   /// ── Review Section ──
   Widget _buildReviewSection(BuildContext context) {
+    final reviewableMovies = MockData.activeScheduledMovies;
+    final selectedReviewMovieTitle = reviewableMovies.any(
+      (movie) => movie.title == _selectedReviewMovieTitle,
+    )
+        ? _selectedReviewMovieTitle
+        : null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -468,11 +556,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           'Leave a Review',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: context.movixPalette.textPrimary,
             fontSize: 16,
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        SizedBox(height: AppSpacing.md),
 
         // Warning Banner
         Container(
@@ -488,12 +576,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.warning_amber_rounded,
                 color: Color(0xFFB8860B),
                 size: 20,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   'Please write a review only after watching the movie.',
@@ -507,7 +595,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        SizedBox(height: AppSpacing.lg),
 
         if (_reviewSubmitted) ...[
           // Success State
@@ -521,12 +609,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             child: Column(
               children: [
-                const Icon(
+                Icon(
                   Icons.check_circle_outline,
                   color: AppColors.greenAccent,
                   size: 36,
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                SizedBox(height: AppSpacing.sm),
                 Text(
                   'Thank you for your review!',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -534,7 +622,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(
@@ -549,7 +637,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.md),
           Center(
             child: TextButton(
               onPressed: () => setState(() {
@@ -560,7 +648,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Text(
                 'Write another review',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.primary,
+                  color: context.movixPalette.accent,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -572,23 +660,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
             'Select Movie',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
+              color: context.movixPalette.textSecondary,
               fontSize: 11,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           DropdownButtonFormField<String>(
             // ignore: deprecated_member_use
-            value: _selectedReviewMovieTitle,
+            value: selectedReviewMovieTitle,
             isExpanded: true,
             decoration: InputDecoration(
               hintText: 'Select a movie to review',
               hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textHint,
+                color: context.movixPalette.textHint,
                 fontSize: 13,
               ),
               filled: true,
-              fillColor: AppColors.surface,
+              fillColor: context.movixPalette.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: 12,
@@ -598,31 +686,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderSide: BorderSide.none,
               ),
             ),
-            items: MockData.activeMovies.map((movie) {
+            items: reviewableMovies.map((movie) {
               return DropdownMenuItem<String>(
                 value: movie.title,
                 child: Text(
                   movie.title,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: context.movixPalette.textPrimary,
                   ),
                 ),
               );
             }).toList(),
             onChanged: (val) => setState(() => _selectedReviewMovieTitle = val),
           ),
-          const SizedBox(height: AppSpacing.md),
+          if (reviewableMovies.isEmpty) ...[
+            SizedBox(height: AppSpacing.sm),
+            Text(
+              'Only movies with scheduled shows can be reviewed.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.movixPalette.textSecondary,
+              ),
+            ),
+          ],
+          SizedBox(height: AppSpacing.md),
 
           // Star Rating
           Text(
             'Your Rating',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
+              color: context.movixPalette.textSecondary,
               fontSize: 11,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: AppSpacing.sm),
           Row(
             children: List.generate(5, (index) {
               final starIndex = index + 1;
@@ -639,7 +736,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           : Icons.star_border,
                       color: _reviewStars >= starIndex
                           ? const Color(0xFFFFD600)
-                          : AppColors.textHint,
+                          : context.movixPalette.textHint,
                       size: 34,
                     ),
                   ),
@@ -647,33 +744,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
               );
             }),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          SizedBox(height: AppSpacing.lg),
 
           // Review Text Field
           Text(
             'Your Review',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
+              color: context.movixPalette.textSecondary,
               fontSize: 11,
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           TextField(
             controller: _reviewController,
             maxLines: 4,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textPrimary,
+              color: context.movixPalette.textPrimary,
               fontSize: 14,
             ),
             decoration: InputDecoration(
               hintText: 'Share your experience about the movie...',
               hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textHint,
+                color: context.movixPalette.textHint,
                 fontSize: 13,
               ),
               filled: true,
-              fillColor: AppColors.surface,
+              fillColor: context.movixPalette.surface,
               contentPadding: const EdgeInsets.all(AppSpacing.md),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppRadius.md),
@@ -681,14 +778,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppRadius.md),
-                borderSide: const BorderSide(
-                  color: AppColors.primary,
+                borderSide: BorderSide(
+                  color: context.movixPalette.accent,
                   width: 1.5,
                 ),
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          SizedBox(height: AppSpacing.lg),
 
           // Submit Button
           SizedBox(
@@ -696,10 +793,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             height: 50,
             child: ElevatedButton.icon(
               onPressed: () async {
-                if (_selectedReviewMovieTitle == null ||
-                    _selectedReviewMovieTitle!.isEmpty) {
+                final selectedMovieIsReviewable = MockData.activeScheduledMovies
+                    .any((movie) => movie.title == _selectedReviewMovieTitle);
+                if (!selectedMovieIsReviewable) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text('Please select a movie to review.'),
                       behavior: SnackBarBehavior.floating,
                       backgroundColor: Colors.red,
@@ -709,7 +807,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 }
                 if (_reviewStars == 0) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text('Please select a star rating first.'),
                       behavior: SnackBarBehavior.floating,
                       backgroundColor: Colors.red,
@@ -719,7 +817,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 }
                 if (_reviewController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text('Please write a review before submitting.'),
                       behavior: SnackBarBehavior.floating,
                       backgroundColor: Colors.red,
@@ -750,14 +848,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 setState(() => _reviewSubmitted = true);
               },
-              icon: const Icon(Icons.send_rounded, size: 18),
-              label: const Text(
+              icon: Icon(Icons.send_rounded, size: 18),
+              label: Text(
                 'Submit Review',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.textBlack,
+                backgroundColor: context.movixPalette.accent,
+                foregroundColor: context.movixPalette.onAccent,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
@@ -767,7 +865,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
 
-        const SizedBox(height: AppSpacing.xxl),
+        SizedBox(height: AppSpacing.xxl),
       ],
     );
   }
@@ -778,8 +876,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       width: double.infinity,
       height: 50,
       child: OutlinedButton.icon(
-        icon: const Icon(Icons.logout, size: 18),
-        label: const Text('Log Out'),
+        icon: Icon(Icons.logout, size: 18),
+        label: Text('Log Out'),
         onPressed: () async {
           await AuthService.instance.logout();
           if (context.mounted) {
@@ -791,12 +889,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           }
         },
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
-          side: const BorderSide(color: AppColors.primary),
+          foregroundColor: context.movixPalette.accent,
+          side: BorderSide(color: context.movixPalette.accent),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
     );
