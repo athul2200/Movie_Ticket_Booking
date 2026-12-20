@@ -442,7 +442,9 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
         SizedBox(
           height: 20,
           width: double.infinity,
-          child: CustomPaint(painter: _ScreenCurvePainter()),
+          child: CustomPaint(
+            painter: _ScreenCurvePainter(color: context.movixPalette.accent),
+          ),
         ),
         SizedBox(height: 6),
         Text(
@@ -550,6 +552,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
 
                   final booking = BookingModel(
                     id: 'CP-${1000 + DateTime.now().millisecond}-X${100 + DateTime.now().second}',
+                    movieId: matchingMovie.id,
                     movieTitle: widget.movieTitle,
                     moviePosterUrl: matchingMovie.posterUrl,
                     date: widget.date,
@@ -594,10 +597,14 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
 
 /// Custom painter for the curved screen indicator line
 class _ScreenCurvePainter extends CustomPainter {
+  final Color color;
+
+  const _ScreenCurvePainter({required this.color});
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = context.movixPalette.accent
+      ..color = color
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;

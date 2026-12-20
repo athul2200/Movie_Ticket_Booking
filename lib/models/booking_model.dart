@@ -4,6 +4,7 @@
 
 class BookingModel {
   final String id;
+  final String? movieId;
   final String movieTitle;
   final String moviePosterUrl;
   final String date;
@@ -23,6 +24,7 @@ class BookingModel {
 
   const BookingModel({
     required this.id,
+    this.movieId,
     required this.movieTitle,
     required this.moviePosterUrl,
     required this.date,
@@ -44,6 +46,7 @@ class BookingModel {
   factory BookingModel.fromJson(Map<String, dynamic> json) {
     return BookingModel(
       id: json['id'] as String,
+      movieId: json['movieId'] as String?,
       movieTitle: json['movieTitle'] as String,
       moviePosterUrl: json['moviePosterUrl'] as String,
       date: json['date'] as String,
@@ -52,7 +55,7 @@ class BookingModel {
       screen: json['screen'] as String? ?? '',
       seats: List<String>.from(json['seats'] ?? []),
       totalAmount: (json['totalAmount'] as num).toDouble(),
-      experience: json['experience'] as String,
+      experience: json['experience'] as String? ?? 'EXPERIENCE',
       isConfirmed: json['isConfirmed'] as bool? ?? true,
       isHistory: json['isHistory'] as bool? ?? false,
       userName: json['userName'] as String? ?? 'Guest User',
@@ -66,6 +69,7 @@ class BookingModel {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'movieId': movieId,
       'movieTitle': movieTitle,
       'moviePosterUrl': moviePosterUrl,
       'date': date,
@@ -74,7 +78,6 @@ class BookingModel {
       'screen': screen,
       'seats': seats,
       'totalAmount': totalAmount,
-      'experience': experience,
       'isConfirmed': isConfirmed,
       'isHistory': isHistory,
       'userName': userName,
@@ -85,11 +88,62 @@ class BookingModel {
     };
   }
 
+  Map<String, dynamic> toDatabase(String userId) => {
+    'id': id,
+    'user_id': userId,
+    'movie_id': movieId,
+    'movie_title': movieTitle,
+    'movie_poster_url': moviePosterUrl,
+    'theater_name': cinema.split(' • ').first,
+    'screen': screen,
+    'show_date': date,
+    'show_time': time,
+    'seats': seats,
+    'total_amount': totalAmount,
+    'booking_status': status.toLowerCase(),
+    if (createdAt != null) 'created_at': createdAt,
+  };
+
+  factory BookingModel.fromDatabase(Map<String, dynamic> row) {
+    final rawSeats = row['seats'];
+    final seats = switch (rawSeats) {
+      final List values => values.map((value) => value.toString()).toList(),
+      final String value when value.trim().startsWith('{') && value.trim().endsWith('}') =>
+        value.trim().substring(1, value.trim().length - 1).split(',')
+            .where((seat) => seat.trim().isNotEmpty)
+            .map((seat) => seat.trim().replaceAll('"', '')).toList(),
+      final String value when value.trim().isNotEmpty => [value.trim()],
+      _ => <String>[],
+    };
+    final amount = row['total_amount'];
+    final parsedAmount = amount is num
+        ? amount.toDouble()
+        : double.tryParse(amount?.toString() ?? '') ?? 0;
+    final status = row['booking_status']?.toString() ?? 'confirmed';
+    return BookingModel(
+      id: row['id']?.toString() ?? '',
+      movieId: row['movie_id']?.toString(),
+      movieTitle: row['movie_title']?.toString() ?? '',
+      moviePosterUrl: row['movie_poster_url']?.toString() ?? '',
+      date: row['show_date']?.toString() ?? '',
+      time: row['show_time']?.toString() ?? '',
+      cinema: row['theater_name']?.toString() ?? '',
+      screen: row['screen']?.toString() ?? '',
+      seats: seats,
+      totalAmount: parsedAmount,
+      experience: 'EXPERIENCE',
+      status: status,
+      createdAt: row['created_at']?.toString(),
+      isConfirmed: status.toLowerCase() == 'confirmed',
+    );
+  }
+
   /// Seats formatted as a comma-separated string (e.g., "H12, H13")
   String get seatsFormatted => seats.join(', ');
 
   BookingModel copyWith({
     String? id,
+    String? movieId,
     String? movieTitle,
     String? moviePosterUrl,
     String? date,
@@ -109,6 +163,7 @@ class BookingModel {
   }) {
     return BookingModel(
       id: id ?? this.id,
+      movieId: movieId ?? this.movieId,
       movieTitle: movieTitle ?? this.movieTitle,
       moviePosterUrl: moviePosterUrl ?? this.moviePosterUrl,
       date: date ?? this.date,

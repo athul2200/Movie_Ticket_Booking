@@ -487,6 +487,20 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                   ),
                 ),
               )
+            else if (movies.isEmpty && totalAdded == 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+                child: Center(
+                  child: Text(
+                    'No movies added yet',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: context.movixPalette.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              )
             else if (movies.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
@@ -905,6 +919,23 @@ class _OwnerMoviesScreenState extends State<OwnerMoviesScreen> {
                     ),
                   ),
                 ],
+                SizedBox(height: AppSpacing.sm),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: onDelete,
+                    icon: Icon(Icons.delete_outline, size: 17),
+                    label: Text('Remove Movie'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red.shade700,
+                      side: BorderSide(color: Colors.red.shade400),
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

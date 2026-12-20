@@ -19,25 +19,25 @@ class BottomNavBar extends StatefulWidget {
 
 class BottomNavBarState extends State<BottomNavBar> {
   int _currentIndex = 0;
+  int _bookingsRevision = 0;
 
   void setIndex(int index) {
     setState(() {
       _currentIndex = index;
+      if (index == 2) _bookingsRevision++;
     });
   }
 
-  // Screens for each tab
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    TheatersScreen(),
-    MyBookingsScreen(),
-    ProfileScreen(),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final screens = <Widget>[
+      const HomeScreen(),
+      const TheatersScreen(),
+      MyBookingsScreen(refreshRevision: _bookingsRevision),
+      const ProfileScreen(),
+    ];
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _screens),
+      body: IndexedStack(index: _currentIndex, children: screens),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: context.movixPalette.background,

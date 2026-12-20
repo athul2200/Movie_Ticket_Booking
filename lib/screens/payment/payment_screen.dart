@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:booking/core/theme/app_theme.dart';
 import 'package:booking/core/constants/app_constants.dart';
-import 'package:booking/data/mock_data.dart';
 import 'package:booking/models/booking_model.dart';
+import 'package:booking/services/booking_service.dart';
 
 /// ============================================================
 /// Payment Screen — Checkout screen with:
@@ -25,6 +25,7 @@ class PaymentScreen extends StatefulWidget {
 class _PaymentScreenState extends State<PaymentScreen> {
   // Track the selected payment method: 0 = UPI, 1 = Credit/Debit Card
   int _selectedPaymentMethod = 0;
+  bool _saving = false;
 
   @override
   Widget build(BuildContext context) {
@@ -557,21 +558,27 @@ class _PaymentScreenState extends State<PaymentScreen> {
       ),
       child: ElevatedButton(
         onPressed: () async {
+          if (_saving) return;
+          setState(() => _saving = true);
           // Update total amount on the booking model before saving
           final updatedBooking = widget.booking.copyWith(
             totalAmount: widget.booking.totalAmount + 20.00,
           );
-
-          // Add the newly created booking record to MockData
-          MockData.bookings.insert(0, updatedBooking);
-          final navigator = Navigator.of(context);
-          await MockData.saveAll();
-
-          // Route to booking detail screen (representing step 3: ticket)
-          navigator.pushNamed(
-            '/booking-detail',
-            arguments: updatedBooking,
-          );
+          try {
+            await BookingService.instance.createBooking(updatedBooking);
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Booking saved successfully.')),
+            );
+            Navigator.pushNamed(context, '/booking-detail', arguments: updatedBooking);
+          } catch (error) {
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Could not save booking: $error')),
+            );
+          } finally {
+            if (mounted) setState(() => _saving = false);
+          }
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: context.movixPalette.accent,
@@ -585,7 +592,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
             fontSize: 15,
           ),
         ),
-        child: Text('Pay Securely'),
+        child: _saving
+            ? const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Text('Pay Securely'),
       ),
     );
   }

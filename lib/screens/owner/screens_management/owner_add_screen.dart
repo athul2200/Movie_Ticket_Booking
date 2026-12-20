@@ -57,26 +57,16 @@ class _OwnerAddScreenState extends State<OwnerAddScreen> {
             fontSize: 20,
           ),
         ),
-        leadingWidth: 200,
-        leading: GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Row(
-            children: [
-              SizedBox(width: AppSpacing.md),
-              Icon(
-                Icons.arrow_back,
-                color: context.movixPalette.textSecondary,
-                size: 20,
-              ),
-              SizedBox(width: AppSpacing.xs),
-              Text(
-                'Back to Screens',
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: context.movixPalette.textSecondary,
-                ),
-              ),
-            ],
+        automaticallyImplyLeading: false,
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: Icon(
+            Icons.arrow_back,
+            color: context.movixPalette.textSecondary,
           ),
+          onPressed: () {
+            if (Navigator.canPop(context)) Navigator.pop(context);
+          },
         ),
         actions: [
           Padding(

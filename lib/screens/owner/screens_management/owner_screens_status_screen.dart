@@ -76,10 +76,7 @@ class _OwnerScreensStatusScreenState extends State<OwnerScreensStatusScreen> {
 
     return Scaffold(
       backgroundColor: context.movixPalette.surface,
-      appBar: AdminAppBar(
-        title: widget.theaterName,
-        showBackButton: Navigator.canPop(context),
-      ),
+      appBar: AdminAppBar(title: widget.theaterName, showBackButton: true),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

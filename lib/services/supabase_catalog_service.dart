@@ -170,7 +170,7 @@ class SupabaseCatalogService {
           .putIfAbsent(movieTitle, () => {})
           .putIfAbsent(_string(row['schedule_date']), () => {})
           .putIfAbsent(_string(row['theater_id']), () => {})
-          .putIfAbsent(_string(row['screen_name']), () => [])
+          .putIfAbsent(_string(row['screen']), () => [])
           .add(_string(row['show_time']));
     }
 
@@ -268,7 +268,7 @@ class SupabaseCatalogService {
                   .map(
                     (screenName) => {
                       'theater_id': theaterId,
-                      'screen_name': screenName,
+                      'screen': screenName,
                       'capacity':
                           MockData.screenCapacities[theaterId]?[screenName] ??
                           (layouts[screenName] ?? const <SeatRow>[]).fold<int>(

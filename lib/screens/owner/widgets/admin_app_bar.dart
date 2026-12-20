@@ -1,42 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:booking/core/theme/app_theme.dart';
-import 'package:booking/navigation/app_router.dart';
 
 class AdminAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final bool showBackButton;
-  final bool noLeading;
   final List<Widget>? actions;
 
   const AdminAppBar({
     super.key,
     this.title = 'Movix',
     this.showBackButton = false,
-    this.noLeading = false,
     this.actions,
   });
 
   @override
   Widget build(BuildContext context) {
-    Widget leadingWidget = IconButton(
-      icon: Icon(Icons.arrow_back, color: context.movixPalette.textPrimary),
-      onPressed: () {
-        if (showBackButton && Navigator.canPop(context)) {
-          Navigator.pop(context);
-        } else if (Navigator.canPop(context)) {
-          Navigator.pop(context);
-        } else {
-          Navigator.pushReplacementNamed(context, AppRouter.login);
-        }
-      },
-    );
-
     return AppBar(
       backgroundColor: context.movixPalette.background,
       elevation: 0,
       centerTitle: true,
       automaticallyImplyLeading: false,
-      leading: leadingWidget,
+      leading: showBackButton
+          ? IconButton(
+              tooltip: 'Back',
+              icon: Icon(
+                Icons.arrow_back,
+                color: context.movixPalette.textPrimary,
+              ),
+              onPressed: () {
+                if (Navigator.canPop(context)) Navigator.pop(context);
+              },
+            )
+          : null,
       actions: [
         ...?actions,
         PopupMenuButton<ThemeMode>(
